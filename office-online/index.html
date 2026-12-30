@@ -161,6 +161,45 @@
   .msg .txt { color:#fff7e8; }
   #statusCustomRow { display:flex; gap:8px; margin-top:12px; }
   #statusCustomRow input { flex:1; }
+  /* ---------- 凤凤 / PK ---------- */
+  .hud {
+    position:absolute; left:50%; transform:translateX(-50%); z-index:6; display:none;
+    background:#1d1526; color:#fff7e8; border:3px solid #ffc93c; padding:7px 12px;
+    font-size:13px; font-weight:700; text-align:center; max-width:96%; line-height:1.45;
+  }
+  #taskHud { top:44px; border-color:#4ea8ff; }
+  #gangHud { top:44px; border-color:#e63946; width:88%; }
+  #pkHud { top:44px; border-color:#ff7bac; width:92%; }
+  .hpbar { height:14px; background:#453a5c; border:2px solid #000; margin-top:5px; }
+  .hpbar > div { height:100%; background:repeating-linear-gradient(90deg,#e63946 0 10px,#ff7bac 10px 20px); transition:width .18s; }
+  #taskCard .sheet, #pkPanel .sheet { align-items:stretch; }
+  #taskText { font-size:17px; font-weight:800; color:#ffd97a; line-height:1.55; margin:4px 0 6px; }
+  #taskHint { font-size:13px; color:#cfc3e8; line-height:1.55; margin:0 0 14px; }
+  .btn-row { display:flex; gap:10px; }
+  .btn-row .px-btn { flex:1; font-size:16px; padding:13px 8px; }
+  #pkInvite {
+    position:fixed; left:50%; transform:translateX(-50%); bottom:118px; z-index:30; display:none;
+    background:#3a2f52; border:3px solid #ff7bac; box-shadow:0 5px 0 #1d1526; padding:12px 14px;
+    width:min(92vw,420px); text-align:center;
+  }
+  #pkInvite .t { font-size:15px; font-weight:800; color:#ffd97a; margin-bottom:10px; line-height:1.5; }
+  #pkScores { font-size:14px; line-height:1.7; margin-bottom:8px; }
+  #pkScores .me { color:#3ecf8e; font-weight:800; }
+  #pkMsg { font-size:14px; color:#cfc3e8; text-align:center; min-height:22px; margin:6px 0; line-height:1.5; }
+  #pkArea { position:relative; height:300px; background:#fff7e8; border:3px solid #1d1526; overflow:hidden; touch-action:manipulation; user-select:none; }
+  #pkBigBtn {
+    position:absolute; inset:0; width:100%; height:100%; border:0; font-size:26px; font-weight:900;
+    background:#8d99ae; color:#fff; font-family:inherit;
+  }
+  #pkBigBtn.go { background:#3ecf8e; color:#0b3d27; }
+  #pkBigBtn.wait { background:#e63946; }
+  .tea-item {
+    position:absolute; width:56px; height:56px; font-size:38px; background:none; border:0;
+    transform:translate(-50%,-50%); padding:0; line-height:1;
+  }
+  .rps-row { display:flex; gap:10px; height:100%; align-items:center; justify-content:center; }
+  .rps-btn { font-size:52px; background:#ffe9a8; border:3px solid #1d1526; box-shadow:0 4px 0 #1d1526; padding:16px 14px; }
+  .rps-btn.picked { background:#ff7bac; }
 </style>
 </head>
 <body>
@@ -209,6 +248,9 @@
     <canvas id="stage" width="360" height="440"></canvas>
     <div id="overlay"></div>
     <div id="toast"></div>
+    <div class="hud" id="taskHud"></div>
+    <div class="hud" id="gangHud"></div>
+    <div class="hud" id="pkHud"></div>
     <div id="aimHint">点一个人或一个位置，把纸团扔过去！</div>
   </div>
   <div id="actionbar">
@@ -216,6 +258,8 @@
     <button class="px-btn blue" id="emoteBtn">🕺 动作</button>
     <button class="px-btn green" id="phraseBtn">💬 快捷话</button>
     <button class="px-btn pink" id="eventBtn">🎉 搞事情</button>
+    <button class="px-btn" id="fengBtn">📋 叫凤凤派活</button>
+    <button class="px-btn pink" id="pkBtn">⚔️ PK对决</button>
     <button class="px-btn ghost" id="statusBtn">🟢 我的状态</button>
   </div>
   <div id="chatbar">
@@ -245,6 +289,40 @@
     <div id="statusCustomRow" style="display:none">
       <input type="text" id="statusCustomInput" maxlength="12" placeholder="自己写个状态，如：等奶茶中">
       <button class="px-btn green" id="statusCustomBtn">就它了</button>
+    </div>
+  </div>
+</div>
+
+<!-- 凤凤派活卡 -->
+<div class="panel" id="taskCard">
+  <div class="sheet">
+    <h2>📋 人事·凤凤 派活啦</h2>
+    <div id="taskText"></div>
+    <p id="taskHint"></p>
+    <div class="btn-row">
+      <button class="px-btn green" id="taskAcceptBtn">✅ 接受任务</button>
+      <button class="px-btn pink" id="taskDeclineBtn">🙅 不接受！</button>
+    </div>
+    <p class="hint">不接受的话……后果自负 😏</p>
+  </div>
+</div>
+<!-- PK 邀请 -->
+<div id="pkInvite">
+  <div class="t" id="pkInviteText"></div>
+  <div class="btn-row">
+    <button class="px-btn green" id="pkJoinBtn">⚔️ 加入PK</button>
+    <button class="px-btn ghost" id="pkPassBtn">先摸鱼</button>
+  </div>
+</div>
+<!-- PK 面板 -->
+<div class="panel" id="pkPanel">
+  <div class="sheet">
+    <h2><span id="pkTitle">⚔️ PK</span> <button class="x x-btn" id="pkCloseBtn">✕</button></h2>
+    <div id="pkScores"></div>
+    <div id="pkArea"></div>
+    <div id="pkMsg"></div>
+    <div class="btn-row" id="pkBtnRow" style="display:none">
+      <button class="px-btn pink" id="pkStartBtn">🚀 开始PK</button>
     </div>
   </div>
 </div>
@@ -314,6 +392,7 @@ function buildSprite(ch, frame){
   else if (hs==="slick"){ R(3,1,10,3,hair); R(3,4,1,2,hair); R(12,4,1,2,hair); }
   else if (hs==="sidePart"){ R(3,1,10,3,hair); R(4,4,6,1,hair); R(3,4,1,3,hair); R(12,4,1,3,hair); }
   else if (hs==="messy"){ R(3,2,10,2,hair); P(4,1,hair);P(6,0,hair);P(8,1,hair);P(10,0,hair);P(12,1,hair); R(4,4,8,1,hair); R(3,4,1,2,hair); R(12,4,1,2,hair); }
+  else if (hs==="bun"){ R(6,0,4,2,hair); R(3,1,10,3,hair); R(4,4,8,1,hair); R(3,4,1,3,hair); R(12,4,1,3,hair); }
   else { R(3,1,10,3,hair); R(4,4,8,1,hair); }         /* bob / long fringe */
   /* face */
   if (ch.bigEyes){ R(5,6,2,2,"#241d1a"); R(9,6,2,2,"#241d1a"); P(5,6,"#fff"); P(9,6,"#fff"); }
@@ -333,6 +412,10 @@ function buildSprite(ch, frame){
   if (ch.accessory==="earring"){ P(12,8,"#ffd93c"); P(3,8,"#ffd93c"); }
   if (ch.accessory==="flower"){ P(12,3,"#ff7bac");P(13,4,"#ff7bac");P(12,5,"#ff7bac");P(11,4,"#ff7bac");P(12,4,"#ffd93c"); }
   if (ch.accessory==="star"){ P(12,2,"#ffd93c");P(11,3,"#ffd93c");P(12,3,"#ffd93c");P(13,3,"#ffd93c");P(12,4,"#ffd93c"); }
+  if (ch.clipboard){ /* HR clipboard in left hand + badge lanyard */
+    R(0,10,4,6,"#a8763e"); R(1,11,2,4,"#ffffff"); P(1,11,"#e63946"); P(2,13,"#8d99ae");
+    P(7,10,"#e63946"); P(8,10,"#e63946"); R(7,11,2,2,"#ffd93c");
+  }
   return outlineSprite(g,W,H);
 }
 function buildCat(frame){
@@ -374,6 +457,10 @@ var BOSS = (function(){
   var ch={skin:"#f2c49b",hair:"#9aa0ad",hairStyle:"slick",clothes:"#4a4a55",clothesDark:"#33333d",pants:"#33333d",suit:true};
   return [buildSprite(ch,0),buildSprite(ch,1)];
 })();
+/* 人事·凤凤 NPC (not claimable) */
+var FENG_CHAR={id:"fengfeng",name:"凤凤",skin:"#ffe3c4",hair:"#8a2f4b",hairStyle:"bun",
+  clothes:"#7b2fbf",clothesDark:"#5e2196",pants:"#3a2f52",glasses:"#c2275f",blazer:true,clipboard:true};
+SPRITES["fengfeng"]=[buildSprite(FENG_CHAR,0),buildSprite(FENG_CHAR,1)];
 
 /* ================= office scene (pixel rects) ================= */
 var SW=360, SH=440;                 /* stage logical size */
@@ -527,7 +614,7 @@ function publish(topic,obj,opts){
 }
 function publishPresence(){
   if(!entered||!myChar) return;
-  publish("presence/"+myId,{id:myId,char:myChar,nick:myNick,status:myStatus,score:myScore,
+  publish("presence/"+myId,{id:myId,char:myChar,nick:myNick,status:myStatus,score:myScore,pkWins:myPkWins,
     x:me.x,y:me.y,claimTs:claimTs,online:true,ts:now()},{qos:1,retain:true});
 }
 var lastStatePub=0;
@@ -557,7 +644,7 @@ function onPresence(m){
   if (fresh){
     var isNew = !prev || !prev.online;
     players[m.id]=Object.assign(prev||{x:m.x||0.5,y:m.y||0.7,tx:m.x||0.5,ty:m.y||0.7,dir:1,moving:false,emote:null,emoteUntil:0},
-      {char:m.char,nick:m.nick||"",status:m.status||"",score:m.score||0,claimTs:m.claimTs||0,online:true,lastSeen:now()});
+      {char:m.char,nick:m.nick||"",status:m.status||"",score:m.score||0,pkWins:m.pkWins||0,claimTs:m.claimTs||0,online:true,lastSeen:now()});
     if (m.char) lastSeenChar[m.char]=now();
     if (isNew && now()>initialSyncUntil && CHAR[m.char]){
       var label=displayName(players[m.id]);
@@ -622,6 +709,10 @@ function checkClaimConflict(){
 function exitToPicker(){
   publish("presence/"+myId,{id:myId,online:false,ts:now()},{qos:1,retain:true});
   entered=false; myChar=null; selectedChar=null;
+  activeTask=null; pk=null; gang=null;
+  ["taskCard","pkPanel"].forEach(closePanel);
+  $("pkInvite").style.display="none";
+  renderTaskHud(); renderGangHud(); renderPkHud();
   $("gameScreen").style.display="none"; $("joinScreen").style.display="block";
   rebuildOwners(); renderCharGrid(); updateEnterBtn();
 }
@@ -675,6 +766,7 @@ function sendChat(){
   chatMsg(myChar,myNick,text,now());
   showBubble(myId,text,4200);
   publishEvt({kind:"chat",text:text});
+  taskProgress("chat");
 }
 
 /* ================= events ================= */
@@ -704,12 +796,17 @@ function onEvt(m){
   } else if (m.kind==="status"){
     if(p) p.status=m.status;
     renderRoster();
+  } else if (m.kind.indexOf("feng")===0 || m.kind.indexOf("task")===0 || m.kind.indexOf("gang")===0){
+    onFengEvt(m);
+  } else if (m.kind.indexOf("pk")===0){
+    onPkEvt(m);
   }
 }
 function doEmote(id){
   me.emote=id; me.emoteUntil=now()+3800;
   publishState(true);
   publishEvt({kind:"emote",emote:id,dur:3800});
+  taskProgress("emote");
 }
 function startShared(kind,byChar){
   var by=byChar&&CHAR[byChar]?CHAR[byChar].name:"有人";
@@ -742,6 +839,7 @@ function throwPaper(tx,ty,targetId){
   if (now()-lastThrow<800) return; lastThrow=now();
   startBall(myId,me.x,me.y-0.10,tx,ty,targetId,true);
   publishEvt({kind:"paper",x:me.x,y:me.y-0.10,tx:tx,ty:ty,target:targetId});
+  taskProgress("paper");
 }
 function startBall(fromId,x,y,tx,ty,targetId,mine){
   balls.push({from:fromId,x:x,y:y,tx:tx,ty:ty,target:targetId,mine:mine,start:now(),dur:520});
@@ -749,6 +847,11 @@ function startBall(fromId,x,y,tx,ty,targetId,mine){
 function landBall(b){
   burst(b.tx,b.ty,"💨",4);
   if (!b.mine) return;
+  if (gang && Math.hypot(feng.x-b.tx,(feng.y-0.06)-b.ty)<0.09){
+    myGangHit();
+    sysMsg("你的纸团砸中了凤凤！👊");
+    return;
+  }
   var best=null,bestD=0.075;
   Object.keys(players).forEach(function(id){
     var p=players[id]; if(!p.online) return;
@@ -761,6 +864,9 @@ function landBall(b){
     burst(tp.x,tp.y-0.09,"⭐",7); showBubble(best,"哎哟！🧻",2000);
     sysMsg("你的纸团砸中了 "+displayName(tp)+"，+1 分");
     publishEvt({kind:"hit",target:best});
+    if (pk && pk.phase==="play" && pk.game==="paper" && pkIsParticipant() && pk.participants[best]){
+      pk.myScore++; pkReportScore();
+    }
   } else {
     showBubble(myId,"没砸中…再来！",1500);
   }
@@ -850,6 +956,7 @@ function frame(){
       var o=me.pendingObj; me.pendingObj=null;
       showBubble(myId,o.say,2600); doEmote(o.emote);
       publishEvt({kind:"object",say:o.say,emote:o.emote});
+      taskProgress("object",o.id);
     }
   }
   /* remote interpolation */
@@ -863,7 +970,14 @@ function frame(){
   sctx.save();
   if (t<shakeUntil) sctx.translate((Math.random()-0.5)*5,(Math.random()-0.5)*5);
   drawOffice(sctx,t);
-  var drawList=[{id:myId,char:myChar,x:me.x,y:me.y,dir:me.dir,moving:me.moving,emote:me.emote,emoteUntil:me.emoteUntil,me:true}];
+  /* 凤凤 interpolation (non-leader) */
+  if(!isLeader()){
+    var fk=Math.min(1,dt/160);
+    feng.x+=(feng.tx-feng.x)*fk; feng.y+=(feng.ty-feng.y)*fk;
+    feng.moving=Math.hypot(feng.tx-feng.x,feng.ty-feng.y)>0.006;
+  }
+  var drawList=[{id:myId,char:myChar,x:me.x,y:me.y,dir:me.dir,moving:me.moving,emote:me.emote,emoteUntil:me.emoteUntil,me:true},
+    {id:"fengfeng",char:"fengfeng",x:feng.x,y:feng.y,dir:feng.dir,moving:feng.moving,emote:gang?"spin":null,emoteUntil:gang?gang.endsAt:0,feng:true}];
   Object.keys(players).forEach(function(id){
     var p=players[id];
     if(p.online && p.char) drawList.push({id:id,char:p.char,x:p.x,y:p.y,dir:p.dir,moving:p.movingRender,emote:p.emote,emoteUntil:p.emoteUntil});
@@ -918,8 +1032,8 @@ function frame(){
     alive[d.id]=1;
     var tag=ensureTag(d.id);
     var p=d.me?null:players[d.id];
-    var name=d.me?(CHAR[myChar].name+(myNick&&myNick!==CHAR[myChar].name?"（"+myNick+"）":"")):displayName(p);
-    var status=d.me?myStatus:(p?p.status:"");
+    var name=d.feng?"人事·凤凤":d.me?(CHAR[myChar].name+(myNick&&myNick!==CHAR[myChar].name?"（"+myNick+"）":"")):displayName(p);
+    var status=d.feng?(gang?"被群殴中👊":"派活中📋"):d.me?myStatus:(p?p.status:"");
     var html="";
     tag.textContent="";
     var nameSpan=document.createElement("span");
@@ -1008,6 +1122,9 @@ $("enterBtn").addEventListener("click",function(){
   sysMsg("你以「"+CHAR[myChar].name+"」的身份进入了办公室（房间 "+room+"）");
   toast("欢迎回来，"+CHAR[myChar].name+"！点地面就能走动");
   showBubble(myId,"我来啦！👋",2400);
+  try{ myPkWins=parseInt(localStorage.getItem("pkWins-"+myChar)||"0",10)||0; }catch(e){ myPkWins=0; }
+  publishPresence();
+  if(!taskStoreGet()) setTimeout(function(){ if(entered) requestTask(false); },3500);
 });
 
 /* ================= roster / status board ================= */
@@ -1039,7 +1156,8 @@ function renderRoster(){
     who.appendChild(b); who.appendChild(sub);
     var score=document.createElement("span"); score.className="score";
     var sc=owner===myId?myScore:(p?p.score:0);
-    score.textContent=online?("🧻 "+(sc||0)+" 分"):"";
+    var wins=owner===myId?myPkWins:(p?p.pkWins:0);
+    score.textContent=online?("🧻 "+(sc||0)+" 分"+(wins?" · 🏆"+wins:"")):"";
     var pres=document.createElement("span");
     pres.className="presence "+(online?"on":"off");
     pres.textContent=online?"● 在线":"○ 离线";
@@ -1142,6 +1260,11 @@ stage.addEventListener("pointerdown",function(e){
     throwPaper(p.x,Math.max(0.1,p.y),target);
     return;
   }
+  /* tap 凤凤? */
+  if (Math.hypot(feng.x-p.x,(feng.y-0.06)-p.y)<0.09){
+    if (gang){ myGangHit(); return; }
+    requestTask(true); return;
+  }
   /* object tap? */
   var px=p.x*SW, py=p.y*SH;
   for (var i=0;i<OBJECTS.length;i++){
@@ -1180,6 +1303,871 @@ function fitStage(){
 }
 window.addEventListener("resize",fitStage);
 setInterval(fitStage,800);
+
+/* ================= 人事·凤凤 NPC ================= */
+var FENG_LINES=["这个需求很简单，下班前给我","大家辛苦一下，配合一下人事工作","考勤异常的自己说明一下哦","周报记得交，我都盯着呢","团建报名啦，不去的扣奶茶","这个表今天必须填完","开个短会，对齐一下颗粒度","谁的发票还没贴？"];
+var FENG_PRAISE=["不错不错，年终奖有着落了💰","这效率，可以啊！","好样的，我记你一功📋","完成啦？那明天再来一个😏"];
+var TASK_POOL=[
+  {text:"写本周周报，200字不许复制粘贴", obj:"desk", hint:"去工位点一下，疯狂打字写完它"},
+  {text:"把上个月的发票全贴好交上来", obj:"desk", hint:"去工位点一下，贴发票贴到手酸"},
+  {text:"方案改到第8版，这次真的定稿", obj:"desk", hint:"去工位点一下，改方案改到头秃"},
+  {text:"整理上周会议纪要，逐字稿那种", obj:"desk", hint:"去工位点一下，把纪要敲出来"},
+  {text:"给打印机加纸，顺便修好卡纸", obj:"printer", hint:"去打印机点一下，把它哄好"},
+  {text:"打印团建横幅，彩印别省墨", obj:"printer", hint:"去打印机点一下，盯着它出纸"},
+  {text:"给全组泡咖啡，凤凤要双份奶", obj:"coffee", hint:"去咖啡机点一下，咖啡续命"},
+  {text:"统计团建报名，谁不去谁请奶茶", obj:"chat", hint:"在聊天框发一句话统计一下"},
+  {text:"考勤异常说明，迟到理由写清楚", obj:"chat", hint:"在聊天框发一句话说明一下"},
+  {text:"在群里同步一下项目进度", obj:"chat", hint:"在聊天框发一句话同步进度"},
+  {text:"用纸团精准打击摸鱼同事3次", obj:"paper", hint:"扔出3个纸团（点扔纸团再点目标）"},
+  {text:"清理废纸篓，纸团扔进垃圾桶", obj:"paper", hint:"扔出3个纸团练练准头"},
+  {text:"给绿植浇水，顺便夸它两句", obj:"plant", hint:"去绿植点一下，浇浇水"},
+  {text:"擦窗户，擦到能当镜子照", obj:"window", hint:"去窗边点一下，擦擦玻璃"},
+  {text:"带大家做工间操，活动筋骨", obj:"emote", hint:"随便做一个动作带大家活动"},
+  {text:"组织下午茶拼单，凑满减", obj:"coffee", hint:"去咖啡机点一下，安排下午茶"}
+];
+function dateStr(){ var d=new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
+function taskForToday(charId){
+  var s=dateStr()+"|"+charId, h=0;
+  for(var i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0;
+  return TASK_POOL[h%TASK_POOL.length];
+}
+function taskStoreKey(){ return "fengTask-"+dateStr()+"-"+myChar; }
+function taskStoreGet(){ try{ return localStorage.getItem(taskStoreKey()); }catch(e){ return null; } }
+function taskStoreSet(v){ try{ localStorage.setItem(taskStoreKey(),v); }catch(e){} }
+
+var feng={x:0.5,y:0.45,tx:0.5,ty:0.45,dir:1,moving:false,mode:"wander",targetId:null,
+  nextWander:0,nextSay:0,lastStateAt:0,approachSince:0};
+var gang=null;            /* {id,hp,maxHp,combo,hits,endsAt,byChar,participants:{},lastHitAt} */
+var gangCooldownUntil=0, myGangHits=0;
+var activeTask=null;      /* {task,progress,need} */
+var pendingOfferAt=0;
+
+function onlineIds(){
+  var ids=[myId];
+  Object.keys(players).forEach(function(id){ if(players[id].online) ids.push(id); });
+  return ids;
+}
+function isLeader(){
+  if(!entered) return false;
+  var ids=onlineIds().sort();
+  return ids[0]===myId;
+}
+function fengSay(text,dur){
+  showBubble("fengfeng",text,dur||3000);
+}
+function broadcastFengState(){
+  publishEvt({kind:"fengState",x:+feng.x.toFixed(3),y:+feng.y.toFixed(3),tx:+feng.tx.toFixed(3),ty:+feng.ty.toFixed(3),
+    dir:feng.dir,mode:feng.mode,
+    gang:gang?{id:gang.id,hp:gang.hp,maxHp:gang.maxHp,combo:gang.combo,hits:gang.hits,endsAt:gang.endsAt,byChar:gang.byChar}:null,
+    cooldownUntil:gangCooldownUntil});
+}
+/* leader simulation tick */
+setInterval(function(){
+  if(!entered) return;
+  var t=now();
+  /* gang timer end (leader authoritative; others also end locally if leader vanished) */
+  if(gang && t>gang.endsAt){
+    if(isLeader()) endGang("timeout");
+    else if(t>gang.endsAt+4000){ gang=null; renderGangHud(); }
+  }
+  if(!isLeader()) return;
+  /* movement */
+  var speed = gang?0.0011:0.00045;
+  var dx=feng.tx-feng.x, dy=feng.ty-feng.y, dist=Math.hypot(dx,dy);
+  if(dist>0.01){
+    var step=Math.min(dist,speed*200);
+    feng.x+=dx/dist*step; feng.y+=dy/dist*step;
+    feng.dir=dx<0?-1:1; feng.moving=true;
+  } else feng.moving=false;
+  if(gang){
+    if(dist<=0.03 || Math.random()<0.25){
+      feng.tx=0.08+Math.random()*0.84; feng.ty=0.4+Math.random()*0.52;
+    }
+  } else if(feng.mode==="approach" && feng.targetId){
+    var tp = feng.targetId===myId?me:players[feng.targetId];
+    if(!tp || (feng.targetId!==myId && !tp.online)){ feng.mode="wander"; feng.targetId=null; }
+    else{
+      feng.tx=Math.min(0.93,Math.max(0.07,tp.x+(tp.x<0.5?0.09:-0.09)));
+      feng.ty=Math.min(0.94,Math.max(0.38,tp.y));
+      var d=Math.hypot(tp.x-feng.x,tp.y-feng.y);
+      if(d<0.16 || t-feng.approachSince>5000){
+        var toId=feng.targetId;
+        feng.mode="wander"; feng.targetId=null;
+        publishEvt({kind:"taskOffer",to:toId});
+        if(toId===myId) showTaskCard();
+        fengSay("来来来，今天的活安排一下📋",3200);
+      }
+    }
+  } else {
+    if(t>feng.nextWander){
+      feng.nextWander=t+3500+Math.random()*3500;
+      feng.tx=0.1+Math.random()*0.8; feng.ty=0.4+Math.random()*0.5;
+    }
+    if(t>feng.nextSay){
+      feng.nextSay=t+14000+Math.random()*16000;
+      var line=FENG_LINES[Math.floor(Math.random()*FENG_LINES.length)];
+      fengSay(line,3600);
+      publishEvt({kind:"fengSay",text:line});
+    }
+  }
+  if(t-feng.lastStateAt>450){ feng.lastStateAt=t; broadcastFengState(); }
+},200);
+
+function requestTask(manual){
+  if(!entered) return;
+  if(gang){ toast("凤凤正被群殴呢，先打完再说👊"); return; }
+  if(pk && pk.phase==="play"){ if(manual) toast("⚔️ PK打完凤凤再派活"); return; }
+  if(activeTask){ toast("你手头还有活没干完呢📋"); return; }
+  if(!manual && taskStoreGet()) return;      /* already handled today */
+  pendingOfferAt=now();
+  toast("📋 凤凤拿着文件夹朝你走来了…");
+  publishEvt({kind:"taskReq"});
+  if(isLeader()){ feng.mode="approach"; feng.targetId=myId; feng.approachSince=now(); }
+  setTimeout(function(){
+    if(pendingOfferAt && now()-pendingOfferAt>=5900 && !activeTask && $("taskCard").classList.contains("open")===false){
+      pendingOfferAt=0; showTaskCard();   /* fallback if leader hiccuped */
+    }
+  },6000);
+}
+function showTaskCard(){
+  if(!entered || activeTask || gang) return;
+  pendingOfferAt=0;
+  var task=taskForToday(myChar);
+  $("taskText").textContent="【今日任务】"+CHAR[myChar].name+"，"+task.text+"！";
+  $("taskHint").textContent="凤凤："+task.hint+"。完成奖励 +5 分。";
+  openPanel("taskCard");
+  fengSay(CHAR[myChar].name+"，今天的活是这个📋",3600);
+}
+$("taskAcceptBtn").addEventListener("click",function(){
+  closePanel("taskCard");
+  var task=taskForToday(myChar);
+  activeTask={task:task,progress:0,need:task.obj==="paper"?3:1};
+  taskStoreSet("accepted");
+  renderTaskHud();
+  toast("✅ 接活了！"+task.hint);
+  publishEvt({kind:"taskAccept"});
+  fengSay("这就对了，好好干💪",2800);
+});
+$("taskDeclineBtn").addEventListener("click",function(){
+  closePanel("taskCard");
+  taskStoreSet("declined");
+  publishEvt({kind:"taskDecline"});
+  fengSay("不接受？！反了你们了😤",3200);
+  if(isLeader()) startGang(myChar);
+  else toast("😤 凤凤怒了……");
+});
+$("fengBtn").addEventListener("click",function(){ requestTask(true); });
+function renderTaskHud(){
+  var el=$("taskHud");
+  if(!activeTask){ el.style.display="none"; return; }
+  el.style.display="block";
+  el.textContent="📋 今日任务："+activeTask.task.text+"（"+activeTask.progress+"/"+activeTask.need+"）· "+activeTask.task.hint;
+}
+function taskProgress(type,objId){
+  if(!activeTask) return;
+  var o=activeTask.task.obj;
+  var hit=(o===type)||(o===objId);
+  if(!hit) return;
+  activeTask.progress++;
+  if(activeTask.progress>=activeTask.need){
+    var text=activeTask.task.text; activeTask=null; renderTaskHud();
+    myScore+=5; publishState(true); publishPresence(); renderRoster();
+    taskStoreSet("done");
+    var praise=FENG_PRAISE[Math.floor(Math.random()*FENG_PRAISE.length)];
+    toast("🎉 任务完成 +5 分！凤凤："+praise);
+    sysMsg("你完成了今日任务「"+text+"」，+5 分");
+    publishEvt({kind:"taskDone",text:text,praise:praise});
+    fengSay(praise,3600);
+    burst(me.x,me.y-0.1,"🎉",8);
+  } else renderTaskHud();
+}
+/* ---- gang-up ---- */
+function startGang(byChar){
+  if(gang) return;
+  if(now()<gangCooldownUntil){
+    publishEvt({kind:"fengSay",text:"行行行，我躲还不行吗🙈"});
+    fengSay("行行行，我躲还不行吗🙈",3000);
+    return;
+  }
+  if(pk && pk.phase==="play"){
+    publishEvt({kind:"fengSay",text:"你们先PK，打完再说！🏃"});
+    fengSay("你们先PK，打完再说！🏃",3000);
+    return;
+  }
+  var n=onlineIds().length;
+  var hp=n<=1?20:20+14*(n-1);
+  gang={id:"gang-"+now(),hp:hp,maxHp:hp,combo:0,hits:0,endsAt:now()+45000,byChar:byChar,participants:{},lastHitAt:0};
+  feng.mode="gang";
+  publishEvt({kind:"gangStart",gangId:gang.id,hp:hp,maxHp:hp,endsAt:gang.endsAt,byChar:byChar});
+  onGangStart(gang.id,hp,hp,gang.endsAt,byChar);
+  broadcastFengState();
+}
+function onGangStart(gid,hp,maxHp,endsAt,byChar){
+  if(gang && gang.id===gid && gang.hp!==undefined && hp===gang.maxHp && myGangHits===0 && gang.hits>0) return;
+  if(!gang || gang.id!==gid){
+    gang={id:gid,hp:hp,maxHp:maxHp,combo:0,hits:0,endsAt:endsAt,byChar:byChar,participants:{},lastHitAt:0};
+    myGangHits=0;
+  }
+  var by=byChar&&CHAR[byChar]?CHAR[byChar].name:"有人";
+  toast("👊 "+by+" 拒绝了凤凤的任务！全员群殴凤凤！");
+  sysMsg(by+" 拒绝了今日任务，全员进入群殴凤凤模式（45秒）！");
+  fengSay("不接受？！来啊，谁怕谁😤",3200);
+  shakeUntil=now()+500;
+  renderGangHud();
+}
+function renderGangHud(){
+  var el=$("gangHud");
+  if(!gang){ el.style.display="none"; return; }
+  var left=Math.max(0,Math.ceil((gang.endsAt-now())/1000));
+  el.style.display="block";
+  el.textContent="";
+  var line=document.createElement("div");
+  line.textContent="👊 群殴凤凤！点她或扔纸团砸她 · 连击 x"+gang.combo+" · 剩余 "+left+"s";
+  var bar=document.createElement("div"); bar.className="hpbar";
+  var fill=document.createElement("div");
+  fill.style.width=Math.max(0,gang.hp/gang.maxHp*100)+"%";
+  bar.appendChild(fill);
+  var hp=document.createElement("div");
+  hp.textContent="凤凤气势 "+Math.max(0,gang.hp)+"/"+gang.maxHp;
+  el.appendChild(line); el.appendChild(bar); el.appendChild(hp);
+}
+setInterval(function(){ if(gang) renderGangHud(); if(pk&&pk.phase==="play") renderPkHud(); },500);
+function gangHitFx(byChar){
+  burst(feng.x,feng.y-0.09,["⭐","💫","💢"][Math.floor(Math.random()*3)],5);
+  if(Math.random()<0.5) fengSay(["哎哟！","别打脸！","我的文件夹！","砰！","啪！","你们等着！"][Math.floor(Math.random()*6)],1300);
+}
+function myGangHit(){
+  if(!gang) return;
+  myGangHits++;
+  gangHitFx(myChar);
+  publishEvt({kind:"gangHit",gangId:gang.id});
+  if(isLeader()) applyGangHit(myId);
+}
+function applyGangHit(fromId){
+  if(!gang) return;
+  var t=now();
+  gang.combo=(t-gang.lastHitAt<3000)?gang.combo+1:1;
+  gang.lastHitAt=t; gang.hits++; gang.hp--;
+  gang.participants[fromId]=1;
+  publishEvt({kind:"gangState",gangId:gang.id,hp:gang.hp,combo:gang.combo,hits:gang.hits});
+  renderGangHud();
+  if(gang.hp<=0) endGang("ko");
+}
+function endGang(reason){
+  if(!gang) return;
+  var participants=Object.keys(gang.participants);
+  var gid=gang.id;
+  gang=null; feng.mode="wander"; gangCooldownUntil=now()+60000;
+  publishEvt({kind:"gangEnd",gangId:gid,reason:reason,participants:participants});
+  onGangEnd(reason,participants);
+  broadcastFengState();
+}
+function onGangEnd(reason,participants){
+  gang=null; renderGangHud();
+  gangCooldownUntil=Math.max(gangCooldownUntil,now()+60000);
+  fengSay("行行行，今天不派活了！🙈",4200);
+  toast("🏳️ 凤凤投降啦！今天不派活了");
+  sysMsg("凤凤被群殴到投降：今天不派活了！参与者 +3 分，奶茶雨庆祝🧋");
+  if(myGangHits>0 || (participants&&participants.indexOf(myId)>=0)){
+    myScore+=3; publishState(true); publishPresence(); renderRoster();
+  }
+  myGangHits=0;
+  rainKind="🧋"; rainUntil=now()+4200;
+  burst(feng.x,feng.y-0.1,"🧋",10);
+}
+function onFengEvt(m){
+  if(m.kind==="fengState"){
+    if(!isLeader()){
+      feng.tx=m.tx; feng.ty=m.ty; feng.dir=m.dir||1; feng.mode=m.mode||"wander";
+      if(Math.hypot(m.x-feng.x,m.y-feng.y)>0.25){ feng.x=m.x; feng.y=m.y; }
+      if(m.cooldownUntil) gangCooldownUntil=Math.max(gangCooldownUntil,m.cooldownUntil);
+      if(m.gang && (!gang || gang.id!==m.gang.id)){
+        onGangStart(m.gang.id,m.gang.hp,m.gang.maxHp,m.gang.endsAt,m.gang.byChar);
+      } else if(m.gang && gang && gang.id===m.gang.id){
+        gang.hp=m.gang.hp; gang.combo=m.gang.combo; gang.hits=m.gang.hits; gang.endsAt=m.gang.endsAt;
+        renderGangHud();
+      } else if(!m.gang && gang && m.cooldownUntil && m.cooldownUntil>now()){
+        onGangEnd("ko",null);   /* gangEnd event lost in transit; state says it's over */
+      } else if(!m.gang && gang && now()>gang.endsAt+4000){
+        gang=null; renderGangHud();
+      }
+    }
+  } else if(m.kind==="fengSay"){
+    fengSay(String(m.text||"").slice(0,40),3400);
+  } else if(m.kind==="taskReq"){
+    if(isLeader() && !gang){ feng.mode="approach"; feng.targetId=m.id; feng.approachSince=now(); }
+    var rn=CHAR[m.char]?CHAR[m.char].name:"同事";
+    sysMsg(rn+" 把凤凤叫过去派活了📋");
+  } else if(m.kind==="taskOffer"){
+    if(m.to===myId) showTaskCard();
+    else{
+      var tp=players[m.to];
+      if(tp) sysMsg("凤凤给 "+displayName(tp)+" 派了今日任务📋");
+    }
+  } else if(m.kind==="taskAccept"){
+    var an=CHAR[m.char]?CHAR[m.char].name:"同事";
+    sysMsg(an+" 接受了凤凤的今日任务💪");
+    fengSay("这就对了，好好干💪",2800);
+  } else if(m.kind==="taskDone"){
+    var dn=CHAR[m.char]?CHAR[m.char].name:"同事";
+    sysMsg(dn+" 完成了今日任务「"+String(m.text||"").slice(0,30)+"」，+5 分🎉");
+    fengSay(String(m.praise||"不错不错💰").slice(0,40),3600);
+  } else if(m.kind==="taskDecline"){
+    fengSay("不接受？！反了你们了😤",3200);
+    if(isLeader()) startGang(m.char);
+  } else if(m.kind==="gangStart"){
+    onGangStart(m.gangId,m.hp,m.maxHp,m.endsAt,m.byChar);
+  } else if(m.kind==="gangHit"){
+    if(gang && m.gangId===gang.id){
+      gangHitFx(m.char);
+      if(isLeader()) applyGangHit(m.id);
+    }
+  } else if(m.kind==="gangState"){
+    if(gang && m.gangId===gang.id && !isLeader()){
+      gang.hp=m.hp; gang.combo=m.combo; gang.hits=m.hits; renderGangHud();
+    }
+  } else if(m.kind==="gangEnd"){
+    if(gang && m.gangId===gang.id) onGangEnd(m.reason,m.participants);
+    else if(!gang){ /* already ended locally */ }
+  }
+}
+
+/* ================= PK 小游戏 ================= */
+var PK_GAMES=[
+  {id:"paper",  label:"🧻 纸团大乱斗（30秒）", desc:"扔纸团砸同事，砸中最多的人赢"},
+  {id:"tea",    label:"🧋 抢奶茶（30秒）", desc:"奶茶随机出现，点得快抢得多"},
+  {id:"reaction",label:"⚡ 反应力对决（5局3胜）", desc:"等信号变绿再点，抢跑犯规"},
+  {id:"tap",    label:"👆 戳戳乐竞速（10秒）", desc:"10秒内狂点，点最多的人赢"},
+  {id:"rps",    label:"✊ 石头剪刀布（3局2胜）", desc:"同时出拳，赢2局的人胜"}
+];
+var pk=null;       /* {id,game,host,phase,participants:{id:{char,nick,score}},endsAt,round,...} */
+var myPkWins=0;
+function pkGameName(id){ for(var i=0;i<PK_GAMES.length;i++) if(PK_GAMES[i].id===id) return PK_GAMES[i].label; return id; }
+function pkIsParticipant(){ return pk && pk.participants[myId]; }
+function pkScoreList(){
+  if(!pk) return [];
+  return Object.keys(pk.participants).map(function(id){
+    var p=pk.participants[id]; return {id:id,char:p.char,nick:p.nick,score:p.score};
+  }).sort(function(a,b){ return b.score-a.score; });
+}
+function renderPkScores(el){
+  el.textContent="";
+  pkScoreList().forEach(function(r,i){
+    var row=document.createElement("div");
+    if(r.id===myId) row.className="me";
+    row.textContent=(i===0?"👑 ":"")+ (CHAR[r.char]?CHAR[r.char].name:r.nick) +
+      ((r.nick&&CHAR[r.char]&&r.nick!==CHAR[r.char].name)?"（"+r.nick+"）":"") +
+      " — "+r.score+" 分"+(r.id===myId?"（我）":"");
+    el.appendChild(row);
+  });
+}
+function renderPkHud(){
+  var el=$("pkHud");
+  if(!pk || pk.phase!=="play" || !pkIsParticipant() || pk.game!=="paper"){ el.style.display="none"; return; }
+  var left=Math.max(0,Math.ceil((pk.endsAt-now())/1000));
+  el.style.display="block";
+  el.textContent="🧻 纸团大乱斗 "+left+"s · "+
+    pkScoreList().map(function(r){ return (CHAR[r.char]?CHAR[r.char].name:"同事")+r.score; }).join(" · ")+
+    " · 点「扔纸团」砸人！";
+}
+function openPkPanel(title){
+  $("pkTitle").textContent=title;
+  openPanel("pkPanel");
+}
+function pkMsg(t){ $("pkMsg").textContent=t; }
+$("pkBtn").addEventListener("click",function(){
+  if(gang){ toast("👊 正群殴凤凤呢，打完再PK"); return; }
+  if(pk && pk.phase!=="done"){ toast("已经有一场PK在进行了⚔️"); if(pkIsParticipant()) openPkPanel("⚔️ "+pkGameName(pk.game)); return; }
+  if(onlineIds().length<2){ toast("⚔️ 等同事上线再PK吧，一个人没法对决"); return; }
+  openMenu("⚔️ 选个PK小游戏（邀请全办公室）",PK_GAMES,function(it){ startPkInvite(it.id); });
+});
+function startPkInvite(game){
+  if(gang){ toast("👊 正群殴凤凤呢，打完再PK"); return; }
+  var pkId="pk-"+now()+"-"+myId;
+  pk={id:pkId,game:game,host:myId,phase:"lobby",participants:{},endsAt:0,round:0};
+  pk.participants[myId]={char:myChar,nick:myNick,score:0};
+  publishEvt({kind:"pkInvite",pkId:pkId,game:game});
+  sysMsg("你发起了PK「"+pkGameName(game)+"」，等同事加入…");
+  showPkLobby();
+  setTimeout(function(){
+    if(pk && pk.id===pkId && pk.phase==="lobby"){
+      if(Object.keys(pk.participants).length>=2) hostStartPk();
+      else { pkMsg("没人加入，PK取消了🥲"); sysMsg("PK没人加入，取消了"); publishEvt({kind:"pkCancel",pkId:pkId}); pk=null; setTimeout(function(){ closePanel("pkPanel"); },1500); }
+    }
+  },20000);
+}
+function showPkLobby(){
+  openPkPanel("⚔️ "+pkGameName(pk.game));
+  $("pkArea").innerHTML="";
+  var d=document.createElement("div");
+  d.style.cssText="padding:26px 16px;text-align:center;font-size:16px;color:#2b2135;line-height:1.8";
+  d.textContent="等同事加入中…（邀请已发到全办公室）";
+  $("pkArea").appendChild(d);
+  renderPkScores($("pkScores"));
+  pkMsg(pk.host===myId?"有人加入后点「开始PK」，或等20秒自动开打":"已加入，等房主开始…");
+  $("pkBtnRow").style.display=(pk.host===myId)?"flex":"none";
+  $("pkStartBtn").disabled=Object.keys(pk.participants).length<2;
+  $("pkStartBtn").textContent="🚀 开始PK（"+Object.keys(pk.participants).length+"人）";
+}
+$("pkStartBtn").addEventListener("click",function(){
+  if(pk && pk.host===myId && pk.phase==="lobby" && Object.keys(pk.participants).length>=2) hostStartPk();
+});
+$("pkCloseBtn").addEventListener("click",function(){
+  closePanel("pkPanel");
+  if(pk && pk.phase==="lobby" && pk.host===myId){
+    publishEvt({kind:"pkCancel",pkId:pk.id}); pk=null; sysMsg("你取消了PK");
+  }
+});
+var pendingInvite=null;
+function showPkInvite(m){
+  pendingInvite=m;
+  var by=CHAR[m.char]?CHAR[m.char].name:"同事";
+  $("pkInviteText").textContent="⚔️ "+by+" 邀请你PK「"+pkGameName(m.game)+"」！";
+  $("pkInvite").style.display="block";
+  toast("⚔️ "+by+" 发起了PK邀请！");
+  setTimeout(function(){ if(pendingInvite===m){ pendingInvite=null; $("pkInvite").style.display="none"; } },20000);
+}
+$("pkJoinBtn").addEventListener("click",function(){
+  if(!pendingInvite) return;
+  var m=pendingInvite; pendingInvite=null; $("pkInvite").style.display="none";
+  if(gang){ toast("👊 正群殴凤凤呢"); return; }
+  pk={id:m.pkId,game:m.game,host:m.id,phase:"lobby",participants:{},endsAt:0,round:0};
+  pk.participants[m.id]={char:m.char,nick:m.nick,score:0};
+  pk.participants[myId]={char:myChar,nick:myNick,score:0};
+  publishEvt({kind:"pkJoin",pkId:m.pkId});
+  showPkLobby();
+});
+$("pkPassBtn").addEventListener("click",function(){
+  pendingInvite=null; $("pkInvite").style.display="none";
+});
+function hostStartPk(){
+  if(!pk || pk.host!==myId) return;
+  var parts=Object.keys(pk.participants).map(function(id){
+    var p=pk.participants[id]; return {id:id,char:p.char,nick:p.nick};
+  });
+  var startAt=now()+3200;
+  publishEvt({kind:"pkStart",pkId:pk.id,game:pk.game,participants:parts,startAt:startAt});
+  onPkStart(pk.id,pk.game,parts,startAt);
+}
+function onPkStart(pkId,game,parts,startAt){
+  if(!pk || pk.id!==pkId) pk={id:pkId,game:game,host:null,phase:"lobby",participants:{},endsAt:0,round:0};
+  pk.game=game; pk.phase="countdown"; pk.round=0;
+  pk.participants={};
+  parts.forEach(function(p){ pk.participants[p.id]={char:p.char,nick:p.nick,score:0}; });
+  sysMsg("PK「"+pkGameName(game)+"」即将开始，"+parts.length+"人参赛！");
+  if(!pkIsParticipant()){ toast("⚔️ 同事们开始PK啦，围观！"); return; }
+  openPkPanel("⚔️ "+pkGameName(game));
+  $("pkBtnRow").style.display="none";
+  renderPkScores($("pkScores"));
+  var area=$("pkArea"); area.innerHTML="";
+  var cd=document.createElement("div");
+  cd.style.cssText="padding:70px 10px;text-align:center;font-size:44px;font-weight:900;color:#2b2135";
+  cd.textContent="3";
+  area.appendChild(cd);
+  pkMsg("准备好…");
+  var iv=setInterval(function(){
+    var left=Math.ceil((startAt-now())/1000);
+    if(left<=0){ clearInterval(iv); beginPkPlay(); }
+    else cd.textContent=left;
+  },200);
+}
+function beginPkPlay(){
+  if(!pk) return;
+  pk.phase="play";
+  var dur=pk.game==="paper"||pk.game==="tea"?30000:pk.game==="tap"?10000:0;
+  pk.endsAt=dur?now()+dur:0;
+  pk.myScore=0; pk.teas={}; pk.teaSeq=0; pk.roundWins={};
+  Object.keys(pk.participants).forEach(function(id){ pk.participants[id].score=0; });
+  renderPkScores($("pkScores"));
+  if(pk.game==="paper"){
+    closePanel("pkPanel"); renderPkHud();
+    toast("🧻 纸团大乱斗开始！点「扔纸团」砸同事！");
+    aimMode=true; $("paperBtn").classList.add("on"); $("aimHint").style.display="block";
+  } else if(pk.game==="tea"){
+    $("pkArea").innerHTML=""; pkMsg("🧋 奶茶出现就点它！抢到 +1 分");
+    if(pk.host===myId) hostTeaLoop();
+  } else if(pk.game==="tap"){
+    var area=$("pkArea"); area.innerHTML="";
+    var btn=document.createElement("button"); btn.id="pkBigBtn"; btn.className="go";
+    btn.textContent="👆 狂点我！0";
+    btn.addEventListener("pointerdown",function(e){
+      e.preventDefault();
+      if(!pk||pk.phase!=="play") return;
+      pk.myScore++; btn.textContent="👆 狂点我！"+pk.myScore;
+      pkReportScore();
+    });
+    area.appendChild(btn);
+    pkMsg("10秒内点得越多越好！");
+  } else if(pk.game==="reaction"){
+    setupReactionBtn();
+    if(pk.host===myId) setTimeout(hostReactionRound,600);
+  } else if(pk.game==="rps"){
+    setupRps();
+    if(pk.host===myId){ pk.rpsChoices={}; pk.rpsRound=1; }
+  }
+  if(dur){
+    setTimeout(function(){ if(pk&&pk.phase==="play") pkReportScore(true); },Math.max(0,dur-150));
+  }
+  if(dur && pk.host===myId){
+    setTimeout(function(){ if(pk&&pk.phase==="play") hostEndPk(); },dur+900);
+  }
+  if(dur){
+    /* participant-side safety: if host vanished, settle locally */
+    var myPkId=pk.id;
+    setTimeout(function(){
+      if(pk && pk.id===myPkId && pk.phase==="play") settlePkLocally();
+    },dur+6000);
+  }
+}
+var lastPkReport=0, pkReportTimer=null;
+function pkReportScore(force){
+  if(!pk||!pkIsParticipant()) return;
+  pk.participants[myId].score=pk.myScore;
+  renderPkScores($("pkScores")); renderPkHud();
+  var t=now();
+  if(!force && t-lastPkReport<400){
+    if(!pkReportTimer) pkReportTimer=setTimeout(function(){ pkReportTimer=null; pkReportScore(true); },420);
+    return;
+  }
+  lastPkReport=t;
+  publishEvt({kind:"pkScore",pkId:pk.id,score:pk.myScore});
+  if(pk.host===myId) hostBroadcastScores();
+}
+var lastPkBroadcast=0, pkBroadcastTimer=null;
+function hostBroadcastScores(){
+  if(!pk||pk.host!==myId) return;
+  var t=now();
+  if(t-lastPkBroadcast<400){
+    if(!pkBroadcastTimer) pkBroadcastTimer=setTimeout(function(){ pkBroadcastTimer=null; hostBroadcastScores(); },420);
+    return;
+  }
+  lastPkBroadcast=t;
+  var scores={};
+  Object.keys(pk.participants).forEach(function(id){ scores[id]=pk.participants[id].score; });
+  publishEvt({kind:"pkScores",pkId:pk.id,scores:scores});
+}
+function hostEndPk(){
+  if(!pk||pk.host!==myId||pk.phase!=="play") return;
+  var results=pkScoreList();
+  publishEvt({kind:"pkEnd",pkId:pk.id,game:pk.game,results:results});
+  onPkEnd(pk.game,results);
+}
+function settlePkLocally(){
+  if(!pk) return;
+  onPkEnd(pk.game,pkScoreList());
+}
+function onPkEnd(game,results){
+  if(!pk) return;
+  pk.phase="done";
+  results.forEach(function(r){ if(pk.participants[r.id]) pk.participants[r.id].score=r.score; });
+  var top=results[0];
+  var tied=results.filter(function(r){ return r.score===top.score; }).length>1;
+  var winnerName=top?(CHAR[top.char]?CHAR[top.char].name:top.nick):"同事";
+  renderPkHud();
+  if(pkIsParticipant()){
+    openPkPanel("⚔️ "+pkGameName(game));
+    $("pkBtnRow").style.display="none";
+    renderPkScores($("pkScores"));
+    var area=$("pkArea"); area.innerHTML="";
+    var d=document.createElement("div");
+    d.style.cssText="padding:40px 16px;text-align:center;font-size:24px;font-weight:900;color:#2b2135;line-height:1.7";
+    d.textContent=tied?"🤝 平局！大家都很强":("🏆 "+winnerName+" 赢了！");
+    area.appendChild(d);
+    pkMsg(tied?"下次再分胜负":(top.id===myId?"你就是办公室PK王👑":"输了别灰心，再来一局？"));
+  }
+  if(!tied && top){
+    sysMsg("🏆 "+winnerName+" 在「"+pkGameName(game)+"」里赢了！");
+    showBubble(top.id,"👑 PK王是我！",3600);
+    if(top.id===myId){
+      myPkWins++;
+      try{ localStorage.setItem("pkWins-"+myChar,String(myPkWins)); }catch(e){}
+      myScore+=3; publishPresence(); publishState(true); renderRoster();
+      rainKind="🎉"; rainUntil=now()+3600;
+      toast("🏆 你赢了！+3 分，PK胜场 "+myPkWins);
+    }
+  } else sysMsg("「"+pkGameName(game)+"」打成平局🤝");
+  var doneId=pk.id;
+  setTimeout(function(){ if(pk&&pk.id===doneId) pk=null; renderPkHud(); },8000);
+}
+/* 抢奶茶 host spawner */
+function hostTeaLoop(){
+  if(!pk||pk.phase!=="play"||pk.game!=="tea"||pk.host!==myId) return;
+  var teaId="tea"+(++pk.teaSeq);
+  var x=0.12+Math.random()*0.76, y=0.15+Math.random()*0.7;
+  publishEvt({kind:"pkTea",pkId:pk.id,teaId:teaId,x:x,y:y});
+  spawnTea(teaId,x,y);
+  setTimeout(hostTeaLoop,1100+Math.random()*700);
+}
+function spawnTea(teaId,x,y){
+  if(!pk||pk.phase!=="play"||pk.game!=="tea") return;
+  if(pk.teas[teaId]) return;
+  pk.teas[teaId]=1;
+  var b=document.createElement("button");
+  b.className="tea-item"; b.textContent="🧋"; b.id="tea-"+teaId;
+  b.style.left=(x*100)+"%"; b.style.top=(y*100)+"%";
+  b.addEventListener("pointerdown",function(e){
+    e.preventDefault();
+    if(!pk||pk.phase!=="play") return;
+    b.remove(); delete pk.teas[teaId];
+    publishEvt({kind:"pkTeaClaim",pkId:pk.id,teaId:teaId});
+    if(pk.host===myId) hostTeaClaim(teaId,myId);
+  });
+  $("pkArea").appendChild(b);
+  setTimeout(function(){ if(b.parentNode) b.remove(); delete pk.teas[teaId]; },2600);
+}
+function hostTeaClaim(teaId,fromId){
+  if(!pk||pk.host!==myId) return;
+  pk.claimedTeas=pk.claimedTeas||{};
+  if(pk.claimedTeas[teaId]) return;
+  pk.claimedTeas[teaId]=fromId;
+  publishEvt({kind:"pkTeaTaken",pkId:pk.id,teaId:teaId,by:fromId});
+  onTeaTaken(teaId,fromId);
+}
+function onTeaTaken(teaId,byId){
+  var el=document.getElementById("tea-"+teaId);
+  if(el) el.remove();
+  if(pk&&pk.teas) delete pk.teas[teaId];
+  if(byId===myId && pk && pk.phase==="play"){
+    pk.myScore++; pkReportScore();
+    pkMsg("抢到一杯！🧋 x"+pk.myScore);
+  }
+}
+/* 反应力 */
+function setupReactionBtn(){
+  var area=$("pkArea"); area.innerHTML="";
+  var btn=document.createElement("button"); btn.id="pkBigBtn"; btn.className="wait";
+  btn.textContent="👔 老板还没来…等信号";
+  btn.addEventListener("pointerdown",function(e){
+    e.preventDefault();
+    if(!pk||pk.phase!=="play"||pk.game!=="reaction") return;
+    if(pk.reactState==="waiting"){
+      pk.reactState="fouled";
+      btn.className=""; btn.textContent="😱 抢跑犯规！";
+      publishEvt({kind:"pkReactTap",pkId:pk.id,round:pk.round,dt:-1});
+      if(pk.host===myId) hostReactTap(myId,pk.round,-1);
+    } else if(pk.reactState==="go"){
+      var dt=now()-pk.reactGoAt;
+      pk.reactState="tapped";
+      btn.className=""; btn.textContent="⚡ "+dt+"ms！";
+      publishEvt({kind:"pkReactTap",pkId:pk.id,round:pk.round,dt:dt});
+      if(pk.host===myId) hostReactTap(myId,pk.round,dt);
+    }
+  });
+  area.appendChild(btn);
+  pk.reactState="idle";
+  pkMsg("第 "+(pk.round+1)+" 局：变绿立刻点，抢跑犯规！先赢3局者胜");
+}
+function hostReactionRound(){
+  if(!pk||pk.phase!=="play"||pk.host!==myId) return;
+  pk.round++;
+  pk.reactTaps={};
+  publishEvt({kind:"pkReactRound",pkId:pk.id,round:pk.round});
+  onReactRound(pk.round);
+  var delay=1800+Math.random()*2600;
+  setTimeout(function(){
+    if(!pk||pk.phase!=="play"||pk.host!==myId) return;
+    publishEvt({kind:"pkReactGo",pkId:pk.id,round:pk.round});
+    onReactGo(pk.round);
+    setTimeout(function(){ hostReactJudge(); },1600);
+  },delay);
+}
+function onReactRound(round){
+  if(!pk) return;
+  pk.round=round;
+  setupReactionBtn();
+  pk.reactState="waiting";
+  var btn=$("pkBigBtn");
+  if(btn){ btn.className="wait"; btn.textContent="👔 老板还没来…等信号"; }
+}
+function onReactGo(round){
+  if(!pk||pk.round!==round) return;
+  if(pk.reactState==="waiting"){
+    pk.reactState="go"; pk.reactGoAt=now();
+    var btn=$("pkBigBtn");
+    if(btn){ btn.className="go"; btn.textContent="🔔 下班铃！点我！"; }
+  }
+}
+function hostReactTap(fromId,round,dt){
+  if(!pk||pk.host!==myId||round!==pk.round) return;
+  pk.reactTaps=pk.reactTaps||{};
+  if(pk.reactTaps[fromId]!==undefined) return;
+  pk.reactTaps[fromId]=dt;
+}
+function hostReactJudge(){
+  if(!pk||pk.phase!=="play"||pk.host!==myId) return;
+  var taps=pk.reactTaps||{};
+  var best=null,bestDt=1e9;
+  Object.keys(taps).forEach(function(id){
+    if(taps[id]>=0 && taps[id]<bestDt){ bestDt=taps[id]; best=id; }
+  });
+  if(best){
+    pk.participants[best].score++;
+    publishEvt({kind:"pkReactResult",pkId:pk.id,round:pk.round,winner:best,dt:bestDt,
+      scores:pkScoreList().map(function(r){ return {id:r.id,score:r.score}; })});
+    onReactResult(best,bestDt);
+  } else {
+    publishEvt({kind:"pkReactResult",pkId:pk.id,round:pk.round,winner:null,dt:0,scores:null});
+    onReactResult(null,0);
+  }
+  hostBroadcastScores();
+  var top=pkScoreList()[0];
+  if(top && top.score>=3){ setTimeout(hostEndPk,1400); }
+  else if(pk.round>=7){ setTimeout(hostEndPk,1400); }
+  else setTimeout(hostReactionRound,1800);
+}
+function onReactResult(winner,dt){
+  if(!pk) return;
+  if(winner && pk.participants[winner]) pk.participants[winner].score=Math.max(pk.participants[winner].score,(pk.participants[winner].score||0));
+  renderPkScores($("pkScores"));
+  var btn=$("pkBigBtn");
+  if(winner){
+    var wn=CHAR[pk.participants[winner].char]?CHAR[pk.participants[winner].char].name:"同事";
+    pkMsg("第 "+pk.round+" 局："+wn+" 最快（"+dt+"ms）⚡");
+    if(btn){ btn.className=""; btn.textContent="🏅 "+wn+" 拿下这局"; }
+  } else {
+    pkMsg("这局没人点对，重来！");
+    if(btn){ btn.className=""; btn.textContent="😅 全员抢跑/没反应"; }
+  }
+  pk.reactState="idle";
+}
+/* 石头剪刀布 */
+function setupRps(){
+  var area=$("pkArea"); area.innerHTML="";
+  var row=document.createElement("div"); row.className="rps-row";
+  [["rock","✊"],["scissors","✌️"],["paper","✋"]].forEach(function(pair){
+    var b=document.createElement("button"); b.className="rps-btn"; b.textContent=pair[1];
+    b.addEventListener("click",function(){
+      if(!pk||pk.phase!=="play"||pk.game!=="rps"||pk.rpsPicked) return;
+      pk.rpsPicked=pair[0];
+      row.querySelectorAll(".rps-btn").forEach(function(x){ x.classList.remove("picked"); });
+      b.classList.add("picked");
+      pkMsg("已出拳，等其他人…🤫");
+      publishEvt({kind:"pkRps",pkId:pk.id,round:pk.rpsRound||1,choice:pair[0]});
+      if(pk.host===myId) hostRpsChoice(myId,pk.rpsRound||1,pair[0]);
+    });
+    row.appendChild(b);
+  });
+  area.appendChild(row);
+  pk.rpsPicked=null; pk.rpsRound=pk.rpsRound||1;
+  pkMsg("第 "+pk.rpsRound+" 局：选一个出拳，先赢2局者胜");
+}
+function hostRpsChoice(fromId,round,choice){
+  if(!pk||pk.host!==myId) return;
+  pk.rpsChoices=pk.rpsChoices||{};
+  if(round!==(pk.rpsRound||1)) return;
+  pk.rpsChoices[fromId]=choice;
+  var need=Object.keys(pk.participants).filter(function(id){
+    return id===myId || (players[id]&&players[id].online);
+  }).length;
+  if(Object.keys(pk.rpsChoices).length>=need) hostRpsJudge();
+  else if(!pk.rpsTimer){
+    pk.rpsTimer=setTimeout(function(){ pk.rpsTimer=null; hostRpsJudge(); },12000);
+  }
+}
+function rpsBeats(a,b){
+  return (a==="rock"&&b==="scissors")||(a==="scissors"&&b==="paper")||(a==="paper"&&b==="rock");
+}
+function hostRpsJudge(){
+  if(!pk||pk.phase!=="play"||pk.host!==myId) return;
+  if(pk.rpsTimer){ clearTimeout(pk.rpsTimer); pk.rpsTimer=null; }
+  var choices=pk.rpsChoices||{};
+  var ids=Object.keys(choices);
+  var winners=[];
+  ids.forEach(function(id){
+    var beatsAll=ids.every(function(other){ return other===id||rpsBeats(choices[id],choices[other])||choices[id]===choices[other]; });
+    var beatsSomeone=ids.some(function(other){ return other!==id&&rpsBeats(choices[id],choices[other]); });
+    if(beatsAll&&beatsSomeone) winners.push(id);
+  });
+  winners.forEach(function(id){ pk.participants[id].score++; });
+  publishEvt({kind:"pkRpsResult",pkId:pk.id,round:pk.rpsRound,choices:choices,winners:winners,
+    scores:pkScoreList().map(function(r){ return {id:r.id,score:r.score}; })});
+  onRpsResult(choices,winners);
+  hostBroadcastScores();
+  var top=pkScoreList()[0];
+  pk.rpsChoices={};
+  if((top&&top.score>=2)||pk.rpsRound>=3){ setTimeout(hostEndPk,1600); }
+  else{
+    pk.rpsRound++;
+    setTimeout(function(){
+      if(!pk||pk.phase!=="play") return;
+      publishEvt({kind:"pkRpsNext",pkId:pk.id,round:pk.rpsRound});
+      setupRps();
+    },2200);
+  }
+}
+function onRpsResult(choices,winners){
+  if(!pk) return;
+  var emoji={rock:"✊",scissors:"✌️",paper:"✋"};
+  var parts=Object.keys(choices).map(function(id){
+    var p=pk.participants[id];
+    return (p&&CHAR[p.char]?CHAR[p.char].name:"同事")+emoji[choices[id]];
+  });
+  renderPkScores($("pkScores"));
+  if(winners.length){
+    var wn=winners.map(function(id){ var p=pk.participants[id]; return p&&CHAR[p.char]?CHAR[p.char].name:"同事"; }).join("、");
+    pkMsg(parts.join("  vs  ")+" → "+wn+" 赢这局！");
+  } else pkMsg(parts.join("  vs  ")+" → 平局！");
+}
+function onPkEvt(m){
+  if(m.kind==="pkInvite"){
+    if(pk && pk.phase!=="done") return;
+    if(gang) return;
+    showPkInvite(m);
+    sysMsg((CHAR[m.char]?CHAR[m.char].name:"同事")+" 发起了PK「"+pkGameName(m.game)+"」");
+  } else if(m.kind==="pkJoin"){
+    if(pk && pk.id===m.pkId && pk.phase==="lobby"){
+      pk.participants[m.id]={char:m.char,nick:m.nick,score:0};
+      sysMsg((CHAR[m.char]?CHAR[m.char].name:"同事")+" 加入了PK⚔️");
+      if(pkIsParticipant()) showPkLobby();
+    }
+  } else if(m.kind==="pkCancel"){
+    if(pk && pk.id===m.pkId){ pk=null; closePanel("pkPanel"); toast("PK取消了"); }
+    if(pendingInvite && pendingInvite.pkId===m.pkId){ pendingInvite=null; $("pkInvite").style.display="none"; }
+  } else if(m.kind==="pkStart"){
+    if(pendingInvite && pendingInvite.pkId===m.pkId){ pendingInvite=null; $("pkInvite").style.display="none"; }
+    if(!pk || pk.id!==m.pkId){
+      pk={id:m.pkId,game:m.game,host:m.id,phase:"lobby",participants:{},endsAt:0,round:0};
+    } else pk.host=m.id;
+    onPkStart(m.pkId,m.game,m.participants,m.startAt);
+  } else if(!pk || m.pkId!==pk.id){
+    return;
+  } else if(m.kind==="pkScore"){
+    if(pk.participants[m.id]) pk.participants[m.id].score=m.score;
+    renderPkScores($("pkScores")); renderPkHud();
+    if(pk.host===myId) hostBroadcastScores();
+  } else if(m.kind==="pkScores"){
+    Object.keys(m.scores||{}).forEach(function(id){
+      if(pk.participants[id]) pk.participants[id].score=m.scores[id];
+    });
+    renderPkScores($("pkScores")); renderPkHud();
+  } else if(m.kind==="pkTea"){
+    spawnTea(m.teaId,m.x,m.y);
+  } else if(m.kind==="pkTeaClaim"){
+    if(pk.host===myId) hostTeaClaim(m.teaId,m.id);
+  } else if(m.kind==="pkTeaTaken"){
+    onTeaTaken(m.teaId,m.by);
+  } else if(m.kind==="pkReactRound"){
+    if(pkIsParticipant()) onReactRound(m.round);
+  } else if(m.kind==="pkReactGo"){
+    if(pkIsParticipant()) onReactGo(m.round);
+  } else if(m.kind==="pkReactTap"){
+    if(pk.host===myId) hostReactTap(m.id,m.round,m.dt);
+  } else if(m.kind==="pkReactResult"){
+    if(m.scores) m.scores.forEach(function(s){ if(pk.participants[s.id]) pk.participants[s.id].score=s.score; });
+    if(pkIsParticipant()) onReactResult(m.winner,m.dt);
+  } else if(m.kind==="pkRps"){
+    if(pk.host===myId) hostRpsChoice(m.id,m.round,m.choice);
+  } else if(m.kind==="pkRpsResult"){
+    if(m.scores) m.scores.forEach(function(s){ if(pk.participants[s.id]) pk.participants[s.id].score=s.score; });
+    if(pkIsParticipant()) onRpsResult(m.choices||{},m.winners||[]);
+  } else if(m.kind==="pkRpsNext"){
+    pk.rpsRound=m.round;
+    if(pkIsParticipant()) setupRps();
+  } else if(m.kind==="pkEnd"){
+    onPkEnd(m.game,m.results||[]);
+  }
+}
+
 /* ================= init ================= */
 renderCharGrid();
 var qRoom=cleanRoom(new URLSearchParams(location.search).get("room")||"");
