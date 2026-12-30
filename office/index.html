@@ -39,7 +39,7 @@
 
   /* ---------- scene ---------- */
   .scene {
-    position: relative; flex: 1; min-height: 430px; border-radius: 22px; overflow: hidden;
+    position: relative; flex: 1; min-height: 360px; border-radius: 22px; overflow: hidden;
     border: 3px solid #a9cdf0; box-shadow: 0 10px 28px rgba(60,110,170,.18);
     background: linear-gradient(180deg, #cfeaff 0%, #e6f4ff 52%, #ffe9c9 52.2%, #ffd9a8 100%);
     touch-action: none;
@@ -204,12 +204,12 @@
   #fireworks { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 80; }
   .banner { position: absolute; left: 50%; top: 13%; transform: translateX(-50%) scale(.6); z-index: 100;
     background: #ff4757; color: #fff; font-size: clamp(19px, 5vw, 30px); font-weight: 900; letter-spacing: 1px;
-    padding: 10px 26px; border-radius: 999px; box-shadow: 0 10px 26px rgba(255,71,87,.45); opacity: 0; pointer-events: none;
+    padding: 10px 26px; border-radius: 999px; box-shadow: 0 10px 26px rgba(255,71,87,.45); opacity: 0; pointer-events: none; z-index:590;
     transition: opacity .18s, transform .3s cubic-bezier(.34,1.8,.64,1); white-space: nowrap; }
   .banner.show { opacity: 1; transform: translateX(-50%) scale(1); }
   .banner.green { background: #37c978; box-shadow: 0 10px 26px rgba(55,201,120,.45); }
   .banner.gold { background: linear-gradient(90deg, #ff9f45, #ff6b9d); box-shadow: 0 10px 26px rgba(255,140,90,.5); }
-  .combo { position: absolute; left: 50%; top: 6.5%; transform: translateX(-50%); z-index: 99; pointer-events: none;
+  .combo { position: absolute; left: 50%; top: 6.5%; transform: translateX(-50%); z-index: 589; pointer-events: none;
     font-size: clamp(18px, 5vw, 28px); font-weight: 900; color: #ff6b35; text-shadow: 0 2px 0 #fff, 0 4px 12px rgba(255,107,53,.4);
     opacity: 0; transition: opacity .2s; white-space: nowrap; }
   .combo.show { opacity: 1; }
@@ -217,18 +217,106 @@
   @keyframes comboPop { 0% { transform: translateX(-50%) scale(1.45) rotate(-3deg); } 100% { transform: translateX(-50%) scale(1) rotate(0); } }
 
   /* ---------- props ---------- */
-  .props { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding-top: 10px; }
+  .props { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; padding-top: 9px; }
   @media (min-width: 900px) { .props { grid-template-columns: repeat(8, 1fr); } }
   .prop {
-    min-height: 58px; border-radius: 16px; border: 2px solid #cfe4f7; background: #ffffff; cursor: pointer;
+    min-height: 55px; border-radius: 16px; border: 2px solid #cfe4f7; background: #ffffff; cursor: pointer;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-    font-size: 13.5px; font-weight: 800; color: #31517a; font-family: inherit; padding: 6px 2px;
+    font-size: 12.5px; font-weight: 800; color: #31517a; font-family: inherit; padding: 6px 2px; white-space: nowrap;
     box-shadow: 0 3px 0 #cfe4f7; transition: transform .08s, box-shadow .08s, background .15s;
   }
   .prop:active { transform: translateY(3px) scale(.97); box-shadow: 0 0 0 #cfe4f7; }
   .prop .ic { width: 30px; height: 30px; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
   .prop .ic svg { width: 21px; height: 21px; }
   .prop.on { background: #2b3d6e; color: #ffe9a8; border-color: #2b3d6e; box-shadow: 0 3px 0 #1d2b52; }
+
+  /* ---------- new scene modes ---------- */
+  .scene.nap { background: linear-gradient(180deg, #b9c8e8 0%, #d8d9ee 52%, #e8d5c4 52.2%, #e2c8ae 100%); border-color:#93a7d4; }
+  .scene.ktv { background: linear-gradient(120deg,#3b1d5e,#7b2fbf 30%,#ff5d8f 55%,#2b6cb0 80%,#3b1d5e); background-size:220% 220%; animation: ktvBg 3.2s ease-in-out infinite alternate; border-color:#7b2fbf; }
+  @keyframes ktvBg { from { background-position: 0% 40%; } to { background-position: 100% 60%; } }
+  .scene.ktv .lamp-glow { opacity: .9; }
+  .scene.cold { background: linear-gradient(180deg,#a8dcff 0%,#dff4ff 52%,#eef7ff 52.2%,#dcefff 100%); border-color:#6db9e8; }
+  .scene.hot { background: linear-gradient(180deg,#ffd9a8 0%,#ffe9c9 52%,#ffd9a8 52.2%,#ffb84d 100%); border-color:#ff9f45; }
+  .char.fanning .armR { animation: fan .22s ease-in-out infinite alternate; }
+  @keyframes fan { from { transform: rotate(-95deg); } to { transform: rotate(-150deg); } }
+  .char.selected::before { content:""; position:absolute; left:50%; bottom:-9px; width:86%; height:22px; margin-left:-43%;
+    border:3px solid #ff9f45; border-radius:50%; box-shadow:0 0 0 3px rgba(255,210,60,.55), 0 0 14px rgba(255,159,69,.8);
+    animation: ringPulse .8s ease-in-out infinite alternate; pointer-events:none; z-index:1; }
+  @keyframes ringPulse { from { transform: scale(.92); opacity:.75; } to { transform: scale(1.06); opacity:1; } }
+  .char.selected .nametag { background:#fff3d6; }
+  .char.game-target::after { content:"★"; position:absolute; left:50%; top:-58px; transform:translateX(-50%);
+    font-size:30px; color:#ffd23c; text-shadow:0 2px 0 #e07b1f,0 0 14px rgba(255,210,60,.95); z-index:8; pointer-events:none;
+    animation: starBounce .45s ease-in-out infinite alternate; }
+  @keyframes starBounce { from { margin-top:0; } to { margin-top:-9px; } }
+  .char.game-target .nametag { background:#ffd23c; }
+
+  /* printer + express box */
+  .printer { position:absolute; right:1.8%; bottom:4.5%; width:70px; z-index:3; pointer-events:none; }
+  .printer .body { height:38px; border-radius:9px; background:#eef3f9; border:3px solid #9fc6ea; position:relative; box-shadow:0 4px 0 #c9dcee; }
+  .printer .slot { position:absolute; left:10px; right:10px; top:8px; height:6px; border-radius:3px; background:#31517a; }
+  .printer .light { position:absolute; right:8px; bottom:7px; width:9px; height:9px; border-radius:50%; background:#37c978; }
+  .printer .paper-in { position:absolute; left:16px; right:16px; bottom:34px; height:26px; background:#fff; border:2px solid #d7e6f5; border-radius:3px 3px 0 0; }
+  .printer .label { text-align:center; font-size:10px; font-weight:900; color:#7b93b3; margin-top:3px; }
+  .printer.violent { animation: shake .09s linear infinite; }
+  .printer.violent .light { background:#ff4757; }
+  @media (max-width:640px){ .printer{ width:56px; } }
+  .express-box { position:absolute; right:7%; bottom:13%; width:92px; height:78px; z-index:65; pointer-events:none;
+    opacity:0; transform:translateY(-46px) scale(.7); transition:opacity .25s, transform .45s cubic-bezier(.34,1.6,.64,1); }
+  .express-box.show { opacity:1; transform:translateY(0) scale(1); }
+  .express-box .box-body { position:absolute; left:0; right:0; bottom:0; height:58px; border-radius:8px;
+    background:linear-gradient(180deg,#e0a458,#c98d4b); border:3px solid #a9713f; box-shadow:0 8px 16px rgba(120,80,30,.3); }
+  .express-box .tape { position:absolute; left:50%; top:0; bottom:0; width:16px; margin-left:-8px; background:rgba(255,243,214,.75); }
+  .express-box .lid { position:absolute; left:-3px; right:-3px; bottom:54px; height:16px; border-radius:7px; background:#e8b06e;
+    border:3px solid #a9713f; transform-origin:8% 100%; transition:transform .4s cubic-bezier(.34,1.6,.64,1); }
+  .express-box.open .lid { transform:rotate(-118deg); }
+  .express-box .item { position:absolute; left:50%; bottom:66px; transform:translateX(-50%) scale(.4); opacity:0; white-space:nowrap;
+    background:#fff; border:3px solid #ffd23c; color:#243447; font-weight:900; font-size:16px; padding:5px 14px; border-radius:999px;
+    box-shadow:0 8px 18px rgba(120,80,30,.3); transition:all .45s cubic-bezier(.34,1.8,.64,1); }
+  .express-box.open .item { opacity:1; transform:translateX(-50%) translateY(-16px) scale(1); }
+  .falling-item { position:absolute; left:0; top:0; pointer-events:none; z-index:88; will-change:transform; }
+  .sheet { width:30px; height:40px; background:#fff; border:2px solid #d7e6f5; border-radius:3px;
+    background-image:repeating-linear-gradient(0deg,transparent 0 7px,#cfe4f7 7px 9px); box-shadow:0 3px 8px rgba(60,90,130,.2); }
+
+  /* person card */
+  .person-card { display:none; position:absolute; left:10px; right:10px; bottom:10px; z-index:600; background:rgba(255,255,255,.97);
+    border:3px solid #ffd9a8; border-radius:20px; box-shadow:0 14px 34px rgba(60,90,130,.3); padding:10px 12px 12px;
+    transform:translateY(130%); opacity:0; visibility:hidden; transition:transform .32s cubic-bezier(.34,1.4,.64,1), opacity .2s, visibility .32s; }
+  .person-card.show { display:block; transform:translateY(0); opacity:1; visibility:visible; animation:cardUp .32s cubic-bezier(.34,1.4,.64,1); }
+  @keyframes cardUp { from { transform:translateY(60px); opacity:0; } to { transform:translateY(0); opacity:1; } }
+  .person-head { display:flex; align-items:center; gap:10px; }
+  .person-ava { width:46px; height:52px; flex:none; display:flex; align-items:flex-end; justify-content:center; }
+  .person-ava svg { width:100%; height:100%; }
+  .person-meta { flex:1; min-width:0; }
+  .person-name { font-size:18px; font-weight:900; color:#243447; line-height:1.15; }
+  .person-persona { font-size:12.5px; font-weight:700; color:#8a6a3b; margin-top:2px; }
+  .person-close { flex:none; width:40px; height:40px; border-radius:50%; border:2px solid #f0d9b5; background:#fff8e6;
+    font-size:18px; font-weight:900; color:#b97c33; cursor:pointer; }
+  .person-actions { display:grid; grid-template-columns:repeat(4,1fr); gap:7px; margin-top:9px; }
+  @media (max-width:520px){ .person-actions{ grid-template-columns:repeat(2,1fr); } }
+  .person-btn { min-height:50px; border-radius:14px; border:2px solid #cfe4f7; background:#f4faff; cursor:pointer;
+    font-family:inherit; font-size:13.5px; font-weight:900; color:#31517a; padding:5px 4px; box-shadow:0 3px 0 #cfe4f7; }
+  .person-btn small { display:block; font-size:10.5px; font-weight:700; color:#8fb6dd; margin-top:1px; }
+  .person-btn:active { transform:translateY(3px) scale(.97); box-shadow:0 0 0 #cfe4f7; }
+  .person-btn.special { background:#fff3d6; border-color:#ffd9a8; color:#8a5a1f; box-shadow:0 3px 0 #ffd9a8; }
+
+  /* poke game */
+  .game-hud { position:absolute; left:50%; top:8px; transform:translateX(-50%) translateY(-70px); z-index:610;
+    background:rgba(36,52,71,.94); color:#fff; border-radius:999px; padding:8px 18px; font-weight:900; font-size:15px;
+    white-space:nowrap; transition:transform .3s cubic-bezier(.34,1.5,.64,1); box-shadow:0 10px 24px rgba(36,52,71,.4); pointer-events:none; }
+  .game-hud.show { transform:translateX(-50%) translateY(0); }
+  .game-hud .score { color:#ffd23c; } .game-hud .mult { color:#ff8fa3; }
+  .game-result { display:none; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%) scale(.7); z-index:620; width:min(330px,88%);
+    background:#fff; border:3px solid #ffd23c; border-radius:24px; padding:20px 18px 16px; text-align:center;
+    box-shadow:0 20px 44px rgba(60,90,130,.35); opacity:0; visibility:hidden; pointer-events:none; transition:all .3s cubic-bezier(.34,1.6,.64,1); }
+  .game-result.show { display:block; opacity:1; visibility:visible; transform:translate(-50%,-50%) scale(1); pointer-events:auto; animation:resultPop .3s cubic-bezier(.34,1.6,.64,1); }
+  @keyframes resultPop { from { transform:translate(-50%,-50%) scale(.7); opacity:0; } to { transform:translate(-50%,-50%) scale(1); opacity:1; } }
+  .game-result .big { font-size:44px; font-weight:900; color:#ff7a59; line-height:1.1; }
+  .game-result .rating { font-size:20px; font-weight:900; color:#243447; margin:4px 0 2px; }
+  .game-result .sub { font-size:13px; font-weight:700; color:#7b93b3; }
+  .game-result .row { display:flex; gap:8px; margin-top:14px; }
+  .game-result button { flex:1; min-height:50px; border-radius:14px; border:none; cursor:pointer; font-family:inherit;
+    font-size:15px; font-weight:900; background:#37c978; color:#fff; box-shadow:0 4px 0 #27ab71; }
+  .game-result button.ghost { background:#eef3f9; color:#31517a; box-shadow:0 4px 0 #cfe4f7; }
   @media (prefers-reduced-motion: reduce) {
     .char.walking .armL, .char.walking .armR, .char .tail { animation: none; }
   }
@@ -240,7 +328,7 @@
     <div class="stress-wrap">
       <div class="stress-label">
         <span>解压值 <span id="partyCount" style="color:#ff7a59"></span></span>
-        <span class="hint">点一点戳他们 · 拎起来甩一甩</span>
+        <span class="hint">点小人看专属互动 · 拖拽拎起甩一甩</span>
       </div>
       <div class="stress-bar"><div class="stress-fill" id="stressFill"></div><span class="stress-num" id="stressNum">0%</span></div>
     </div>
@@ -274,6 +362,23 @@
     <div class="boss" id="boss"><div class="nametag">老板</div><div id="bossSvg"></div></div>
     <canvas id="fireworks"></canvas>
     <div class="fx-layer" id="fx"></div>
+
+    <div class="printer" id="printer"><div class="paper-in"></div><div class="body"><div class="slot"></div><div class="light"></div></div><div class="label">打印机</div></div>
+    <div class="express-box" id="expressBox"><div class="item" id="expressItem"></div><div class="lid"></div><div class="box-body"><div class="tape"></div></div></div>
+    <div class="game-hud" id="gameHud"></div>
+    <div class="game-result" id="gameResult">
+      <div class="sub">60 秒戳戳乐结束</div><div class="big" id="gameScore">0 分</div>
+      <div class="rating" id="gameRating">摸鱼达人</div><div class="sub" id="gameSub"></div>
+      <div class="row"><button id="gameRestart">再来一局</button><button class="ghost" id="gameClose">收工</button></div>
+    </div>
+    <div class="person-card" id="personCard">
+      <div class="person-head">
+        <div class="person-ava" id="personAva"></div>
+        <div class="person-meta"><div class="person-name" id="personName"></div><div class="person-persona" id="personPersona"></div></div>
+        <button class="person-close" id="personClose" aria-label="关闭">✕</button>
+      </div>
+      <div class="person-actions" id="personActions"></div>
+    </div>
     <div class="combo" id="combo"></div>
     <div class="banner" id="banner"></div>
   </div>
@@ -328,6 +433,90 @@ var BOSS_LINES = ["在忙在忙！","马上就好！","这个我正在跟进","�
 var SNACK_LINES = ["好吃！","投喂成功","零食续命","再来一块","幸福感拉满"];
 var COFFEE_LINES = ["烫烫烫！","我的新衣服！","咖啡洗礼……","清醒了，彻底清醒了"];
 var PAPER_LINES = ["谁扔的纸团！","精准命中……","纸团袭击！","我躲——没躲开"];
+
+
+/* ===== personality: persona + extra lines + exclusive actions ===== */
+var PERSONAL = {
+  heihei:{ persona:"活泼八卦 · 奶茶控，办公室快乐源泉",
+    extra:["三分糖去冰，谢谢","听说了吗听说了吗","八卦雷达已开启","奶茶就是我的工牌","谁请客？我举手！","笑点低是我的超能力"],
+    hit:["哎呀，我的奶茶！","砸中八卦中心了"],
+    actions:[{label:"拼奶茶",sub:"三分糖去冰",kind:"hearts",lines:["我的三分糖！","拼单成功，快乐翻倍","珍珠加倍，幸福加倍"]},
+             {label:"听八卦",sub:"耳朵竖起来",kind:"notes",lines:["什么什么？快说快说","这瓜保熟吗","我保证不告诉别人（才怪）"]}]},
+  daidai:{ persona:"摸鱼大师 · 佛系打工人",
+    extra:["摸鱼使我快乐","工作是做不完的","先躺为敬","假装在思考人生","屏幕亮着就是在工作","佛系，勿扰"],
+    hit:["摸鱼被砸醒了","哎哟，我的五分钟"],
+    actions:[{label:"摸鱼五分钟",sub:"理直气壮",kind:"sleepy",lines:["五分钟，就五分钟","摸鱼的最高境界","嘘，我在冥想"]},
+             {label:"追剧",sub:"看到关键集了",kind:"star",lines:["这集太上头了","男主快表白啊","别剧透别剧透"]}]},
+  huajie:{ persona:"干练淡定 · 办公室大姐大",
+    extra:["有事说事，没事散会","姐吃的盐比你吃的饭多","方案拿来我看","别慌，天塌不下来","咖啡续上，继续干","稳，是一种态度"],
+    hit:["谁？站出来","姐的西装！"],
+    actions:[{label:"端咖啡巡视",sub:"全场安静",kind:"walkDesk",lines:["都挺好，继续保持","这块进度不错","巡视完毕，放心了"]},
+             {label:"开短会",sub:"五分钟散会",kind:"cheer",lines:["开会五分钟，散会","结论先行，都记好了","短会才是好会"]}]},
+  chenchen:{ persona:"精致爱美 · 方案狂魔",
+    extra:["口红不能掉，方案不能输","这版配色绝了","精致是打工人的铠甲","会议室的灯光真死亡","新买的耳环好看吗","改方案也要美美的"],
+    hit:["我的妆！","砸到精致本人了"],
+    actions:[{label:"改方案",sub:"第N版了",kind:"type",lines:["这版绝对是终版","配色再高级一点","方案狂魔上线"]},
+             {label:"补妆",sub:"精致不能停",kind:"hearts",lines:["补个口红，气场拉满","精致打工人本人","镜子里的我真好看"]}]},
+  xiaosong:{ persona:"大眼睛卖萌 · 好奇宝宝",
+    extra:["这是什么呀？","眼睛大，装得下整个办公室","卖萌也是生产力","我眨眼了，你看见了吗","好奇宝宝上线","哇——（睁大眼睛）"],
+    hit:["眼睛瞪得更大了","哎呀，被看见了"],
+    actions:[{label:"眨大眼睛卖萌",sub:"无辜攻击",kind:"hearts",lines:["眨巴眨巴～","卖萌成功了吗","大眼睛看你哦"]},
+             {label:"拍照比耶",sub:"茄子！",kind:"star",lines:["耶！拍好看点","大眼睛上镜秘诀","这张发朋友圈"]}]},
+  nini:{ persona:"严谨表格控 · 一分钱都不能差",
+    extra:["数据不会说谎","这行公式我锁死了","对齐！全部对齐","小数点后两位，谢谢","表格整齐，心情美丽","谁改了我的单元格"],
+    hit:["公式要乱了！","砸中数据中心"],
+    actions:[{label:"对表格",sub:"一分不差",kind:"code",lines:["对上了！分毫不差","这行数据完美","表格控的快乐"]},
+             {label:"算KPI",sub:"进度条拉满",kind:"type",lines:["KPI进度 87%","再冲一冲就满了","数字使我安心"]}]},
+  taotao:{ persona:"下班倒计时 · 元气少女",
+    extra:["元气满满等下班","倒计时是我的信仰","周五的风都是甜的","包包已经收拾好了","下班的我跑得最快","今天也要元气哦"],
+    hit:["倒计时被砸暂停了","哎哟，元气受损"],
+    actions:[{label:"下班倒计时",sub:"精确到秒",kind:"cheer",lines:["还有两小时五十九分","倒计时，启动！","下班铃快响吧"]},
+             {label:"收拾包包",sub:"随时冲刺",kind:"walkDoor",lines:["包包收拾好了","随时可以弹射下班","门口见，姐妹们"]}]},
+  laowang:{ persona:"老好人 · 需求翻译官，爱养生",
+    extra:["枸杞泡好了","年轻人，少熬夜","这个我来协调","和气生财，和气生财","需求我翻译一下","养生茶，分你一杯"],
+    hit:["哎哟，老腰","砸到老好人了"],
+    actions:[{label:"讲需求",sub:"很简单就改一下",kind:"cheer",lines:["这个需求很简单，就改一下","就改个颜色，顺手的事","我当年啊……"]},
+             {label:"喝养生茶",sub:"枸杞菊花",kind:"hearts",lines:["枸杞菊花，养生走起","慢慢喝，不着急","身体是革命的本钱"]}]},
+  mengxiang:{ persona:"加班改bug · 有梦想的梦想家",
+    extra:["bug改完就下班（flag）","梦想还是要有的","这行代码昨天还能跑","咖啡因驱动型选手","第14版方案在路上了","总有一天准时下班"],
+    hit:["bug没改完，人先晕了","砸中梦想家了"],
+    actions:[{label:"改bug",sub:"越改越多",kind:"code",lines:["这个bug我认识","改完这个就下班","怎么又多了一个bug"]},
+             {label:"趴键盘",sub:"脸上有字母印",kind:"sleepy",lines:["趴一会儿，就一会儿","键盘当枕头了","梦里也在改方案"]}]},
+  dashuai:{ persona:"干饭人 · 快乐源泉本源",
+    extra:["干饭不积极，思想有问题","这家店我吃过，绝了","肚子圆圆，福气满满","零食分你一半","吃饱了，快乐了","大帅出马，一个顶俩"],
+    hit:["肚子Duang了一下","砸中干饭人了"],
+    actions:[{label:"干饭",sub:"快乐源泉",kind:"eat",lines:["干饭干饭！","这口下去，值了","再来一碗"]},
+             {label:"举哑铃",sub:"力量担当",kind:"shake",lines:["看我肌肉！","举铁使我快乐","大帅的力量"]}]},
+  xushao:{ persona:"霸道总裁范 · 爱发号施令",
+    extra:["效率，我只说一遍","这个方案，有点意思","会议室，三分钟后","不错，我很满意","总裁的时间很宝贵","气场两米八"],
+    hit:["……谁干的","西装，皱了"],
+    actions:[{label:"发号施令",sub:"再改一版",kind:"cheer",lines:["这个方案，再改一版","效率，拿出效率来","就这么定了，执行"]},
+             {label:"推墨镜耍帅",sub:"气场拉满",kind:"spin",lines:["帅，是一种习惯","墨镜一推，谁都不爱","低调，低调"]}]},
+  tiedan:{ persona:"高冷团宠 · 只说喵语（带翻译）",
+    extra:["喵。（翻译：饿了）","喵。（翻译：罐罐呢）","喵呜。（翻译：摸我）","喵！（翻译：纸团归我）","呼噜……（翻译：舒服）","喵。（翻译：朕累了）"],
+    hit:["喵？！（翻译：大胆）","喵喵！（翻译：记仇了）"],
+    actions:[{label:"撸猫",sub:"呼噜呼噜",kind:"purr",lines:["呼噜呼噜……（翻译：继续）","喵～（翻译：舒服）"]},
+             {label:"喂小鱼干",sub:"团宠待遇",kind:"fish",lines:["喵！（翻译：好吃）","喵呜～（翻译：再来一条）"]},
+             {label:"逗猫棒",sub:"追追追",kind:"chase",lines:["喵喵喵！（翻译：抓到了）","喵！（翻译：再来）"]},
+             {label:"抱抱团宠",sub:"高冷但配合",kind:"hearts",lines:["喵。（翻译：勉强配合）","呼噜……（翻译：好吧）"]}]}
+};
+ROSTER.concat([CAT]).forEach(function (d) {
+  var pp = PERSONAL[d.id]; if (!pp) return;
+  d.persona = pp.persona; d.hitLines = pp.hit;
+  d.lines = d.lines.concat(pp.extra);
+});
+var PAIR_CHATS = [
+  { a:"xushao", b:"mengxiang", la:"这个方案，再改一版", lb:"又改？！第14版了……" },
+  { a:"heihei", b:"daidai", la:"奶茶拼单吗？三分糖", lb:"好，摸鱼五分钟先" },
+  { a:"nini", b:"laowang", la:"这行数据差一分钱", lb:"别急，我来协调" },
+  { a:"taotao", b:"chenchen", la:"下班倒计时开始！", lb:"等我改完这页PPT" },
+  { a:"huajie", b:"xushao", la:"徐少，方案我把关了", lb:"不错，效率很高" },
+  { a:"dashuai", b:"tiedan", la:"铁蛋，吃小鱼干吗", lb:"喵！（翻译：要）" },
+  { a:"xiaosong", b:"heihei", la:"有什么八卦吗？（睁大眼）", lb:"凑近点，我小声说" },
+  { a:"chenchen", b:"nini", la:"这版配色高级吗", lb:"数据对齐了就高级" },
+  { a:"mengxiang", b:"laowang", la:"老王，需求又变了", lb:"很简单，就改一下嘛" },
+  { a:"daidai", b:"taotao", la:"摸鱼五分钟……", lb:"下班倒计时更香" }
+];
 
 /* ================= svg builders ================= */
 function shade(hex, f) { /* not used for critical paths */ return hex; }
@@ -568,7 +757,15 @@ var sfx = {
   chime: function () { [1047, 1319, 1568].forEach(function (f, i) { tone(f, f, 0.35, "triangle", 0.12, i * 0.09); }); },
   fanfare: function () { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, f, 0.32, "triangle", 0.15, i * 0.12); }); },
   firework: function () { noiseSfx(0.5, 900, 140, 0.2); for (var i = 0; i < 6; i++) noiseSfx(0.06, 3800, 3000, 0.06, 0.15 + Math.random() * 0.4); },
-  snore: function () { tone(180, 120, 0.4, "sine", 0.05); }
+  snore: function () { tone(180, 120, 0.4, "sine", 0.05); },
+  rain: function () { [880,1109,1319,1568,1760].forEach(function(f,i){ tone(f,f*1.2,0.22,"triangle",0.11,i*0.09); }); },
+  printer: function () { for (var i=0;i<7;i++){ noiseSfx(0.14,1400,700,0.12,i*0.17); tone(620,620,0.07,"square",0.035,i*0.17+0.08);} },
+  boxOpen: function () { noiseSfx(0.3,900,2400,0.14); tone(523,784,0.25,"triangle",0.14,0.18); tone(784,1047,0.3,"triangle",0.14,0.36); },
+  ktv: function () { [523,587,659,784,659,880,784,1047].forEach(function(f,i){ tone(f,f,0.34,"triangle",0.13,i*0.27); }); },
+  cold: function () { noiseSfx(0.7,2400,900,0.12); tone(1200,700,0.6,"sine",0.07); },
+  hot: function () { noiseSfx(0.7,600,1600,0.1); tone(400,760,0.6,"sine",0.08); },
+  score: function (m) { var b=700+m*160; tone(b,b*1.5,0.14,"triangle",0.16); tone(b*1.5,b*2,0.16,"triangle",0.13,0.08); },
+  gameEnd: function () { [659,784,1047,1319].forEach(function(f,i){ tone(f,f,0.4,"triangle",0.15,i*0.14); }); }
 };
 document.getElementById("soundBtn").addEventListener("click", function () {
   soundOn = !soundOn;
@@ -643,7 +840,7 @@ function hop(c, power) { if (c.y >= c.floorY - 2) { c.vy = -(power || 330); c.st
 
 function gainStress(n) {
   if (globalMode === "dance") return;
-  stress = Math.min(100, stress + n);
+  stress = Math.min(typeof napMode !== "undefined" && napMode ? 99 : 100, stress + n);
   renderStress();
   if (stress >= 100) startParty();
 }
@@ -662,10 +859,10 @@ function banner(text, cls, dur) {
 
 /* particles */
 function particles(x, y, kind, n) {
-  var glyphs = { star: ["✦", "★", "✧"], heart: ["♥"], zzz: ["Z"], note: ["♪", "♫"], code: ["哒", "{ }", ";", "⌨"], splash: ["●", "•"], confetti: ["■", "●", "▲"] };
+  var glyphs = { star: ["✦", "★", "✧"], heart: ["♥"], zzz: ["Z"], note: ["♪", "♫"], code: ["哒", "{ }", ";", "⌨"], splash: ["●", "•"], confetti: ["■", "●", "▲"], snow: ["❄", "✻"], sweat: ["●", "•"], paper: ["▭"] };
   var colors = { star: ["#ffd23c", "#ff9f45", "#ff7bac"], heart: ["#ff5d8f", "#ff8fa3", "#ff4757"], zzz: ["#8fb6dd"],
     note: ["#9b7ede", "#4ea8ff", "#ff7bac"], code: ["#37c978", "#4ea8ff"], splash: ["#8a5a33", "#a9713f", "#6f4525"],
-    confetti: ["#ff4757", "#ffd23c", "#37c978", "#4ea8ff", "#9b7ede", "#ff7bac"] };
+    confetti: ["#ff4757", "#ffd23c", "#37c978", "#4ea8ff", "#9b7ede", "#ff7bac"], snow: ["#a8dcff", "#dff4ff", "#6db9e8"], sweat: ["#4ea8ff", "#8fd4ff"], paper: ["#ffffff"] };
   for (var i = 0; i < (n || 8); i++) {
     var p = document.createElement("div"); p.className = "particle";
     p.textContent = pick(glyphs[kind] || glyphs.star);
@@ -675,7 +872,7 @@ function particles(x, y, kind, n) {
     fx.appendChild(p);
     var ang = Math.random() * Math.PI * 2, dist = 34 + Math.random() * 62;
     var dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist * 0.7 - 46;
-    if (kind === "heart" || kind === "zzz" || kind === "note") { dx = (Math.random() - 0.5) * 60; dy = -56 - Math.random() * 46; }
+    if (kind === "heart" || kind === "zzz" || kind === "note" || kind === "sweat") { dx = (Math.random() - 0.5) * 60; dy = -56 - Math.random() * 46; }
     if (kind === "confetti") { dx = (Math.random() - 0.5) * 260; dy = 60 + Math.random() * 190; }
     var rot = (Math.random() - 0.5) * 260;
     var anim = p.animate([
@@ -713,7 +910,7 @@ function attachPointer(c) {
     startX = lastX = e.clientX - r.left; startY = lastY = e.clientY - r.top;
     lastT = performance.now(); moved = false; velX = velY = 0;
     c.dragOffX = c.x - startX; c.dragOffY = c.y - startY;
-    if (!c.dragging) poke(c);
+    /* tap vs drag decided on release */
   });
   c.el.addEventListener("pointermove", function (e) {
     if (pid === null || e.pointerId !== pid) return;
@@ -739,7 +936,7 @@ function attachPointer(c) {
   function release(e) {
     if (pid === null || (e.pointerId !== undefined && e.pointerId !== pid)) return;
     pid = null;
-    if (!c.dragging) return;
+    if (!c.dragging) { if (!moved) handleTap(c); return; }
     c.dragging = false; c.el.classList.remove("dragging");
     c.vx = Math.max(-950, Math.min(950, velX * 0.92));
     c.vy = Math.max(-1050, Math.min(500, velY * 0.92));
@@ -841,7 +1038,14 @@ var PROPS = [
   { id: "snack", label: "投喂零食", color: "#fff3d6", icon: '<circle cx="12" cy="12" r="8.5" fill="#e0a458" stroke="#b97c33" stroke-width="2"/><circle cx="9" cy="9.5" r="1.5" fill="#6f4525"/><circle cx="15" cy="11" r="1.5" fill="#6f4525"/><circle cx="11.5" cy="15.5" r="1.5" fill="#6f4525"/>' },
   { id: "boss", label: "老板查岗", color: "#ffe6e9", icon: '<rect x="3" y="8" width="18" height="12" rx="3" fill="#fff" stroke="#ff4757" stroke-width="2"/><path d="M9 8V6a3 3 0 0 1 6 0v2M3 13h18" fill="none" stroke="#ff4757" stroke-width="2"/>' },
   { id: "offwork", label: "下班铃", color: "#e2f7e8", icon: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.6 3H4.4Z" fill="#ffd23c" stroke="#eda90f" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="21" r="1.8" fill="#eda90f"/>' },
-  { id: "overtime", label: "加班模式", color: "#e3e9fb", icon: '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z" fill="#ffd93c" stroke="#7b93d9" stroke-width="2" stroke-linejoin="round"/>' }
+  { id: "overtime", label: "加班模式", color: "#e3e9fb", icon: '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z" fill="#ffd93c" stroke="#7b93d9" stroke-width="2" stroke-linejoin="round"/>' },
+  { id: "milktea", label: "奶茶雨", color: "#fde8f1", icon: '<path d="M7 8 L17 8 L15.8 20 L8.2 20Z" fill="#f7c8a0" stroke="#c98d4b" stroke-width="2"/><path d="M13 3 L11.5 8" stroke="#ff5d8f" stroke-width="2.6" stroke-linecap="round"/><circle cx="10" cy="17" r="1.4" fill="#5a3a26"/><circle cx="13.5" cy="18" r="1.4" fill="#5a3a26"/>' },
+  { id: "printer", label: "打印机暴走", color: "#eaf4ff", icon: '<rect x="4" y="10" width="16" height="8" rx="2" fill="#fff" stroke="#31517a" stroke-width="2"/><path d="M7 10V4h10v6M7 15h10v5H7z" fill="#fff" stroke="#7fb6dd" stroke-width="2"/><circle cx="17" cy="13" r="1.3" fill="#ff4757"/>' },
+  { id: "express", label: "快递到了", color: "#fff3d6", icon: '<path d="M3 8 L12 4 L21 8 V16 L12 20 L3 16Z" fill="#e8b06e" stroke="#a9713f" stroke-width="2" stroke-linejoin="round"/><path d="M3 8 L12 12 L21 8 M12 12 V20" fill="none" stroke="#a9713f" stroke-width="2"/>' },
+  { id: "nap", label: "午睡模式", color: "#e8e4fb", icon: '<path d="M4 18 Q12 13 20 18" fill="none" stroke="#9b7ede" stroke-width="2.4" stroke-linecap="round"/><path d="M8 12 h6 l-6 5 h6" fill="none" stroke="#7b5fc9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' },
+  { id: "ktv", label: "KTV时间", color: "#fde8f1", icon: '<rect x="10" y="3" width="5" height="10" rx="2.5" fill="#ff5d8f" stroke="#e6396b" stroke-width="1.8" transform="rotate(18 12 8)"/><path d="M9 14 a5 5 0 0 0 8 3 M13 19 v2" fill="none" stroke="#31517a" stroke-width="2.2" stroke-linecap="round"/>' },
+  { id: "ac", label: "空调大战", color: "#e2f4ff", icon: '<path d="M12 3v18M5 7l14 10M19 7L5 17" stroke="#4ea8ff" stroke-width="2.2" stroke-linecap="round"/><path d="M12 3 l-2 3 M12 3 l2 3 M12 21 l-2-3 M12 21 l2-3" stroke="#4ea8ff" stroke-width="2" stroke-linecap="round" fill="none"/>' },
+  { id: "pokegame", label: "戳戳乐", color: "#fff3d6", icon: '<path d="M12 3 l2.7 5.6 6.1.8 -4.5 4.2 1.1 6 -5.4-3 -5.4 3 1.1-6L3.2 9.4l6.1-.8Z" fill="#ffd23c" stroke="#eda90f" stroke-width="1.8" stroke-linejoin="round"/>' }
 ];
 var propsEl = document.getElementById("props");
 PROPS.forEach(function (p) {
@@ -853,11 +1057,19 @@ PROPS.forEach(function (p) {
 });
 
 function doProp(id) {
+  if (napMode && id !== "nap") wakeNap(false);
+  if (id === "milktea") return propMilkTea();
+  if (id === "printer") return propPrinter();
+  if (id === "express") return propExpress();
+  if (id === "nap") return propNap();
+  if (id === "ktv") return propKtv();
+  if (id === "ac") return propAc();
+  if (id === "pokegame") return startPokeGame();
   if (id === "paper") {
     var t = randomPerson();
     throwProjectile("paper", t, function (p) {
       sfx.paperHit(); squashKick(t, 8); hop(t, 300); setExpr(t, "surprised", 800);
-      say(t, pick(PAPER_LINES), 1600); particles(t.x, t.y - t.h * 0.85, "star", 7); gainStress(5);
+      say(t, pick(t.def.hitLines || PAPER_LINES), 1600); particles(t.x, t.y - t.h * 0.85, "star", 7); gainStress(5);
       var cat = catChar();
       if (!globalMode && !cat.dragging) { walkTo(cat, t.x + 40, Math.min(SH * 0.92, t.floorY + 26), 190); say(cat, "喵！纸团！", 1400); }
     });
@@ -866,7 +1078,7 @@ function doProp(id) {
     throwProjectile("coffee", t2, function () {
       sfx.splash(); squashKick(t2, 9); hop(t2, 430); setExpr(t2, "surprised", 1100);
       t2.el.classList.add("shaking"); setTimeout(function () { t2.el.classList.remove("shaking"); }, 1300);
-      say(t2, pick(COFFEE_LINES), 1800);
+      say(t2, pick(t2.def.hitLines || COFFEE_LINES), 1800);
       particles(t2.x, t2.y - t2.h * 0.7, "splash", 16); gainStress(6);
       var splat = document.createElement("div"); splat.className = "splat";
       splat.innerHTML = '<svg viewBox="0 0 60 44"><path d="M30 6 C42 2 54 12 50 24 C58 30 48 42 36 38 C28 46 12 42 14 30 C4 26 8 10 20 12 C22 6 26 7 30 6Z" fill="#8a5a33" opacity=".8"/></svg>';
@@ -1034,7 +1246,7 @@ var lastFrame = performance.now();
 function loop(now) {
   var dt = Math.min(0.04, (now - lastFrame) / 1000); lastFrame = now;
   if (combo && now > comboTimer) { combo = 0; comboEl.classList.remove("show"); }
-  updateProjectiles(dt);
+  updateProjectiles(dt); updateFalling(dt); updatePokeGame(now); maybePairChat(now);
 
   chars.forEach(function (c) {
     /* squash spring */
@@ -1128,6 +1340,421 @@ function loop(now) {
   });
 
   requestAnimationFrame(loop);
+}
+
+
+/* ================= falling items (milk tea / paper sheets) ================= */
+var falling = [];
+var CUP_SVG = '<svg width="34" height="44" viewBox="0 0 40 52"><path d="M26 2 L21 16" stroke="#ff5d8f" stroke-width="4" stroke-linecap="round"/><path d="M8 16 L32 16 L29 48 Q20 51 11 48Z" fill="#f7d9b8" stroke="#c98d4b" stroke-width="2.5"/><rect x="6" y="12" width="28" height="7" rx="3" fill="#ff8fa3"/><circle cx="16" cy="42" r="3" fill="#5a3a26"/><circle cx="24" cy="44" r="3" fill="#5a3a26"/><circle cx="20" cy="37" r="2.6" fill="#5a3a26"/></svg>';
+function spawnFalling(kind, x, targetY, onLand, opts) {
+  opts = opts || {};
+  var el = document.createElement("div"); el.className = "falling-item";
+  el.innerHTML = kind === "cup" ? CUP_SVG : '<div class="sheet"></div>';
+  fx.appendChild(el);
+  falling.push({ el: el, kind: kind, x: x, y: -50, targetY: targetY, vy: opts.vy || 60,
+    sway: Math.random() * Math.PI * 2, swayAmp: opts.swayAmp || 8, rot: (Math.random() - 0.5) * 40,
+    rotV: (Math.random() - 0.5) * (kind === "sheet" ? 220 : 60), flutter: !!opts.flutter,
+    delay: opts.delay || 0, onLand: onLand, target: opts.target || null, hopped: false });
+}
+function updateFalling(dt) {
+  for (var i = falling.length - 1; i >= 0; i--) {
+    var f = falling[i];
+    if (f.delay > 0) { f.delay -= dt; continue; }
+    f.sway += dt * (f.flutter ? 5.2 : 2.2);
+    if (f.flutter) { f.vy = Math.min(f.vy + 300 * dt, 95 + Math.sin(f.sway) * 42); }
+    else f.vy += 1500 * dt;
+    f.y += f.vy * dt;
+    if (f.target && !f.hopped && f.y > f.targetY - 130) {
+      f.hopped = true;
+      if (!f.target.dragging && f.target.state !== "sleep") hop(f.target, 420);
+    }
+    var x = f.x + Math.sin(f.sway) * f.swayAmp;
+    f.rot += f.rotV * dt;
+    f.el.style.transform = "translate(" + (x - 17) + "px," + (f.y - 20) + "px) rotate(" + f.rot + "deg)";
+    if (f.y >= f.targetY) {
+      f.el.remove(); falling.splice(i, 1);
+      if (f.onLand) f.onLand(x, f.y);
+    }
+  }
+}
+function byId(id) { for (var i = 0; i < chars.length; i++) if (chars[i].def.id === id) return chars[i]; return null; }
+
+/* ================= new props ================= */
+function propMilkTea() {
+  banner("奶茶雨来啦！接住！", "gold", 1900); sfx.rain(); gainStress(8);
+  var heihei = byId("heihei"), cat = catChar();
+  say(heihei, "我的三分糖！", 2200); setExpr(heihei, "happy", 1600);
+  var lines = ["接住了！三分糖！", "奶茶天降！", "珍珠是我的！", "这杯归我啦", "快乐从天而降"];
+  for (var i = 0; i < 14; i++) {
+    (function (i) {
+      var t = i === 0 ? heihei : chars[(Math.random() * 11) | 0];
+      spawnFalling("cup", t.x + (Math.random() * 36 - 18), t.y - t.h * 0.72, function (x, y) {
+        if (t.dragging) return;
+        setExpr(t, "happy", 1200); squashKick(t, 5);
+        particles(t.x, t.y - t.h * 0.85, "heart", 7);
+        if (Math.random() < 0.55) say(t, t.def.id === "heihei" ? "我的三分糖！" : pick(lines), 1500);
+        sfx.pop(); gainStress(1);
+      }, { delay: i * 0.17, target: t, swayAmp: 6 });
+    })(i);
+  }
+  if (!cat.dragging) { walkTo(cat, heihei.x + 56, Math.min(SH * 0.92, heihei.floorY + 30), 230); say(cat, "喵！杯子杯子！", 1700); }
+}
+
+function propPrinter() {
+  var pr = document.getElementById("printer");
+  if (pr.classList.contains("violent")) return;
+  pr.classList.add("violent");
+  banner("打印机暴走啦！！", "", 2100); sfx.printer(); gainStress(8);
+  var meng = byId("mengxiang");
+  say(meng, "别喷了别喷了！", 2400); setExpr(meng, "surprised", 1800);
+  var lines = ["纸！到处都是纸！", "谁按的打印100份", "捡纸捡到手软", "这页是我的方案", "打印机成精了"];
+  chars.forEach(function (c, i) {
+    if (c.dragging || c.def.cat) return;
+    walkTo(c, SW * (0.12 + Math.random() * 0.76), laneY(), 190 + Math.random() * 60);
+    if (i % 3 === 0 && c.def.id !== "mengxiang") setTimeout(function () { say(c, pick(lines), 1600); }, 500 + i * 160);
+  });
+  var cat = catChar();
+  if (!cat.dragging) { walkTo(cat, SW * 0.82, SH * 0.9, 240); say(cat, "喵！纸片雨！", 1700); }
+  var prX = SW - 55, prY = SH * 0.9;
+  for (var i = 0; i < 26; i++) {
+    spawnFalling("sheet", prX + (Math.random() * 30 - 15), SH * (0.62 + Math.random() * 0.3), function (x, y) {
+      particles(x, y, "paper", 1);
+    }, { delay: i * 0.11, flutter: true, swayAmp: 46 + Math.random() * 40, vy: 40 });
+    /* sheets burst sideways first via sway; nudge x spread */
+    falling[falling.length - 1].x = SW * (0.15 + Math.random() * 0.78);
+  }
+  setTimeout(function () {
+    pr.classList.remove("violent");
+    banner("打印机冷静了……", "green", 1600); sfx.chime();
+    say(meng, "终于停了，我的方案呢", 2000);
+    chars.forEach(function (c, i) { c.nextThink = performance.now() + 600 + i * 150; });
+  }, 3400);
+}
+
+var EXPRESS_ITEMS = [
+  { name: "一个大榴莲", lines: ["谁买的榴莲！","办公室要香飘十里了","榴莲！我的最爱"] },
+  { name: "一对哑铃", lines: ["大帅，你的快递","健身器材到啦","举起来试试"] },
+  { name: "老板的假发", lines: ["这……是老板的？","快藏起来快藏起来","假装没看见"] },
+  { name: "整箱零食", lines: ["零食自由啦！","分我分我","这箱归大家了"] },
+  { name: "颈椎按摩仪", lines: ["打工人的救星","我先试我先试","脖子有救了"] },
+  { name: "摸鱼抱枕", lines: ["摸鱼神器到货","趴着睡神器","这抱枕写我名字了"] },
+  { name: "一箱猫罐头", lines: ["铁蛋的罐罐！","团宠待遇拉满","铁蛋要开心疯了"] },
+  { name: "巨型绿植", lines: ["这也太大了吧","办公室变森林了","放哪儿啊这是"] }
+];
+function propExpress() {
+  var box = document.getElementById("expressBox");
+  if (box.classList.contains("show")) return;
+  var item = pick(EXPRESS_ITEMS);
+  document.getElementById("expressItem").textContent = item.name;
+  box.classList.remove("open"); box.classList.add("show");
+  banner("快递到了！！", "gold", 2000); sfx.bell(); gainStress(9);
+  var cat = catChar();
+  chars.forEach(function (c, i) {
+    if (c.dragging) return;
+    walkTo(c, DOOR_X - 60 - (i % 4) * 42, SH * (0.66 + (i % 5) * 0.06), 260, "cheer", 1600);
+    if (i % 3 === 0) setTimeout(function () { say(c, c.def.cat ? "喵！我的吗？" : pick(["我的快递！", "拆拆拆！", "谁的谁的？"]), 1400); }, 300 + i * 90);
+  });
+  setTimeout(function () {
+    box.classList.add("open"); sfx.boxOpen();
+    particles(SW - 110, SH * 0.72, "confetti", 22);
+    banner("拆出了：" + item.name + "！", "gold", 2400);
+    chars.forEach(function (c, i) {
+      setExpr(c, "happy", 1800); if (Math.random() < 0.7) hop(c, 340);
+      if (i % 2 === 0) setTimeout(function () {
+        say(c, c.def.cat ? (item.name.indexOf("猫") >= 0 ? "喵喵喵！（翻译：我的！）" : "喵。（翻译：不是我的）") : pick(item.lines), 1900);
+      }, i * 170);
+    });
+    if (item.name.indexOf("猫") >= 0 && !cat.dragging) { say(cat, "喵喵喵！罐罐！", 2400); particles(cat.x, cat.y - cat.h, "heart", 10); sfx.meow(); }
+  }, 1500);
+  setTimeout(function () {
+    box.classList.remove("show", "open");
+    chars.forEach(function (c, i) {
+      c.el.classList.remove("cheering");
+      walkTo(c, SW * (0.12 + Math.random() * 0.72), laneY(), 140);
+      c.nextThink = performance.now() + 2400 + i * 170;
+    });
+  }, 4600);
+}
+
+var napMode = false;
+function propNap() {
+  if (napMode) { wakeNap(true); return; }
+  napMode = true; globalMode = "nap";
+  scene.classList.add("nap");
+  document.getElementById("prop-nap").classList.add("on");
+  banner("午睡时间，嘘——", "green", 2100); sfx.snore(); gainStress(6);
+  closePerson();
+  chars.forEach(function (c, i) {
+    if (c.dragging) return;
+    stopWalk(c); c.el.classList.remove("typing", "dancing", "cheering", "shaking", "fanning");
+    c.state = "sleep"; c.el.classList.add("sleeping");
+    if (c.def.cat) { c.syV -= 2; }
+    setTimeout(function () { if (napMode) say(c, c.def.cat ? "呼噜……（蜷成一团）" : pick(["午睡五分钟……", "趴桌睡最香", "Zzz……", "梦里没有会议"]), 2000); }, i * 150);
+  });
+}
+function wakeNap(manual) {
+  if (!napMode) return;
+  napMode = false; if (globalMode === "nap") globalMode = null;
+  scene.classList.remove("nap");
+  var b = document.getElementById("prop-nap"); if (b) b.classList.remove("on");
+  banner("午睡结束，伸个懒腰！", "green", 1900); sfx.bell(); gainStress(4);
+  chars.forEach(function (c, i) {
+    c.el.classList.remove("sleeping"); c.state = "idle";
+    c.el.classList.add("cheering"); hop(c, 300); setExpr(c, "happy", 1200);
+    setTimeout(function () { c.el.classList.remove("cheering"); }, 1100);
+    if (i % 3 === 0) say(c, c.def.cat ? "喵～睡饱了" : pick(["睡饱了！", "伸个懒腰～", "下午继续加油", "脖子有点酸"]), 1600);
+    c.nextThink = performance.now() + 800 + i * 160;
+  });
+}
+
+var KTV_LYRICS = ["♪ 摸鱼的快乐你想象不到 ♪", "♪ 下班的风吹过工位 ♪", "♪ 奶茶三分糖最甜 ♪",
+  "♪ 方案改到第十四版 ♪", "♪ 铁蛋铁蛋最可爱 ♪", "♪ 周五的夜晚最漫长 ♪", "♪ 键盘敲出我的梦想 ♪"];
+function propKtv() {
+  if (globalMode === "ktv") return;
+  globalMode = "ktv"; scene.classList.add("ktv");
+  banner("KTV时间！唱起来！", "gold", 2200); sfx.ktv(); gainStress(9);
+  var cat = catChar();
+  chars.forEach(function (c, i) {
+    if (c.dragging) return;
+    var row = i < 6 ? 0 : 1, col = i % 6;
+    walkTo(c, SW * (0.13 + col * 0.145), SH * (row ? 0.88 : 0.68), 230, "dance", 5200);
+    c.el.classList.add("dancing"); setExpr(c, "happy", 5200);
+    setTimeout(function () {
+      say(c, c.def.cat ? "喵喵喵♪" : KTV_LYRICS[i % KTV_LYRICS.length], 2400);
+      particles(c.x, c.y - c.h * 0.9, "note", 5);
+    }, 700 + i * 330);
+  });
+  var noteIv = setInterval(function () {
+    var c = pick(chars); particles(c.x, c.y - c.h * 0.95, "note", 2);
+  }, 420);
+  setTimeout(function () {
+    clearInterval(noteIv);
+    scene.classList.remove("ktv");
+    chars.forEach(function (c, i) {
+      c.el.classList.remove("dancing"); c.state = "idle";
+      c.nextThink = performance.now() + 500 + i * 150;
+    });
+    banner("唱得不错！掌声！", "green", 1700); sfx.chime();
+    if (globalMode === "ktv") globalMode = null;
+  }, 5800);
+}
+
+var acState = "normal", acTimer = 0;
+var COLD_LINES = { nini:"谁调的16度！", taotao:"冷到想下班", huajie:"都淡定，穿外套", dashuai:"我肉多，我不怕冷", heihei:"奶茶都冻住了", chenchen:"精致也要保暖" };
+var HOT_LINES = { dashuai:"热死大帅了", nini:"30度？表格都要化了", xushao:"空调，调回去", taotao:"热到倒计时加速", mengxiang:"bug热得冒烟", laowang:"心静自然凉……" };
+function propAc() {
+  acState = acState === "cold" ? "hot" : "cold";
+  clearTimeout(acTimer);
+  scene.classList.remove("cold", "hot"); scene.classList.add(acState);
+  var cold = acState === "cold";
+  banner(cold ? "空调大战：16℃ 速冻！" : "空调大战：30℃ 桑拿！", cold ? "" : "gold", 2200);
+  if (cold) sfx.cold(); else sfx.hot();
+  gainStress(7);
+  chars.forEach(function (c, i) {
+    if (c.dragging) return;
+    c.el.classList.remove("shaking", "fanning");
+    if (cold) { c.el.classList.add("shaking"); particles(c.x, c.y - c.h * 0.9, "snow", 5); }
+    else { c.el.classList.add("fanning"); particles(c.x, c.y - c.h * 0.9, "sweat", 5); }
+    setExpr(c, "surprised", 1400);
+    var spec = (cold ? COLD_LINES : HOT_LINES)[c.def.id];
+    if (spec || i % 3 === 0) setTimeout(function () {
+      say(c, c.def.cat ? (cold ? "喵……（翻译：冷）" : "喵……（翻译：热）") : (spec || pick(cold ? ["好冷好冷", "谁动了空调！", "裹紧我的外套"] : ["好热好热", "扇风扇风", "空调遥控器呢"])), 1800);
+    }, i * 130);
+  });
+  acTimer = setTimeout(function () {
+    scene.classList.remove("cold", "hot");
+    chars.forEach(function (c) { c.el.classList.remove("shaking", "fanning"); });
+    banner("空调恢复正常，世界和平", "green", 1600);
+  }, 6500);
+}
+
+/* ================= 60s poke game ================= */
+var pokeGame = { active: false, score: 0, streak: 0, hits: 0, target: null, endsAt: 0, targetUntil: 0 };
+function gameMult() { return 1 + Math.min(4, (pokeGame.streak / 5) | 0); }
+function renderGameHud(now) {
+  var left = Math.max(0, Math.ceil((pokeGame.endsAt - now) / 1000));
+  document.getElementById("gameHud").innerHTML =
+    "★ 戳戳乐 <span class='score'>" + pokeGame.score + " 分</span> · 连击 " + pokeGame.streak +
+    " <span class='mult'>×" + gameMult() + "</span> · " + left + " 秒";
+}
+function newGameTarget() {
+  if (pokeGame.target) pokeGame.target.el.classList.remove("game-target");
+  var pool = chars.filter(function (c) { return !c.dragging && c !== pokeGame.target; });
+  pokeGame.target = pick(pool);
+  pokeGame.target.el.classList.add("game-target");
+  pokeGame.targetUntil = performance.now() + 2600;
+}
+function startPokeGame() {
+  document.getElementById("gameResult").classList.remove("show");
+  closePerson();
+  pokeGame.active = true; pokeGame.score = 0; pokeGame.streak = 0; pokeGame.hits = 0;
+  pokeGame.endsAt = performance.now() + 60000;
+  document.getElementById("gameHud").classList.add("show");
+  banner("60秒戳戳乐：戳头顶有星星的人！", "gold", 2400); sfx.fanfare(); gainStress(5);
+  newGameTarget(); renderGameHud(performance.now());
+}
+function endPokeGame() {
+  pokeGame.active = false;
+  if (pokeGame.target) pokeGame.target.el.classList.remove("game-target");
+  pokeGame.target = null;
+  document.getElementById("gameHud").classList.remove("show");
+  var sc = pokeGame.score;
+  var rating = sc >= 900 ? "手速王者！" : sc >= 600 ? "戳戳大神" : sc >= 380 ? "摸鱼达人" : sc >= 180 ? "快乐打工人" : "佛系选手";
+  var sub = sc >= 600 ? "这手速，键盘都要冒烟了" : sc >= 380 ? "摸鱼之余，手速不减" : "重在参与，快乐就好";
+  document.getElementById("gameScore").textContent = sc + " 分";
+  document.getElementById("gameRating").textContent = rating;
+  document.getElementById("gameSub").textContent = "命中 " + pokeGame.hits + " 次 · " + sub;
+  document.getElementById("gameResult").classList.add("show");
+  sfx.gameEnd(); gainStress(10);
+  chars.forEach(function (c, i) {
+    setExpr(c, "happy", 2000); if (i % 2 === 0) hop(c, 340);
+    particles(c.x, c.y - c.h * 0.85, "confetti", 6);
+  });
+}
+function updatePokeGame(now) {
+  if (!pokeGame.active) return;
+  if (now >= pokeGame.endsAt) { endPokeGame(); return; }
+  if (now > pokeGame.targetUntil) { pokeGame.streak = 0; newGameTarget(); }
+  renderGameHud(now);
+}
+document.getElementById("gameRestart").addEventListener("click", function () { ac(); startPokeGame(); });
+document.getElementById("gameClose").addEventListener("click", function () {
+  document.getElementById("gameResult").classList.remove("show");
+});
+
+/* ================= single-person interaction ================= */
+var selected = null;
+function handleTap(c) {
+  if (napMode) { wakeNap(true); return; }
+  if (pokeGame.active) {
+    if (c === pokeGame.target) {
+      pokeGame.streak++; pokeGame.hits++;
+      var pts = 10 * gameMult();
+      pokeGame.score += pts;
+      particles(c.x, c.y - c.h * 1.05, "star", 12);
+      sfx.score(gameMult());
+      poke(c, true);
+      say(c, "+" + pts + " 分！", 1000);
+      newGameTarget(); renderGameHud(performance.now());
+    } else {
+      pokeGame.streak = 0; poke(c); renderGameHud(performance.now());
+    }
+    return;
+  }
+  poke(c);
+  selectPerson(c);
+}
+function selectPerson(c) {
+  if (selected) selected.el.classList.remove("selected");
+  selected = c; c.el.classList.add("selected");
+  document.getElementById("personName").textContent = c.def.name;
+  document.getElementById("personPersona").textContent = c.def.persona || "";
+  document.getElementById("personAva").innerHTML = c.def.cat ? catSVG() : charSVG(c.def);
+  var wrap = document.getElementById("personActions");
+  wrap.innerHTML = "";
+  var btns;
+  if (c.def.cat) {
+    btns = PERSONAL.tiedan.actions.map(function (a) { return { label: a.label, sub: a.sub, special: true, act: a }; });
+  } else {
+    btns = [
+      { label: "戳一戳", sub: "解压一下", fn: function () { poke(c, true); } },
+      { label: "喂零食", sub: "投喂本人", fn: function () { feedPerson(c); } }
+    ].concat(PERSONAL[c.def.id].actions.map(function (a) {
+      return { label: a.label, sub: a.sub, special: true, act: a };
+    }));
+  }
+  btns.forEach(function (b) {
+    var el = document.createElement("button");
+    el.className = "person-btn" + (b.special ? " special" : "");
+    el.innerHTML = b.label + "<small>" + b.sub + "</small>";
+    el.addEventListener("click", function () {
+      ac();
+      if (napMode) wakeNap(false);
+      if (b.act) doPersonal(c, b.act); else b.fn();
+    });
+    wrap.appendChild(el);
+  });
+  document.getElementById("personCard").classList.add("show");
+}
+function closePerson() {
+  if (selected) selected.el.classList.remove("selected");
+  selected = null;
+  var card = document.getElementById("personCard");
+  if (card) card.classList.remove("show");
+}
+document.getElementById("personClose").addEventListener("click", closePerson);
+scene.addEventListener("pointerdown", function (e) {
+  if (napMode) {
+    if (e.target.closest && e.target.closest(".person-card")) return;
+    e.stopPropagation(); e.preventDefault(); wakeNap(true); return;
+  }
+  if (e.target.closest && (e.target.closest(".char") || e.target.closest(".person-card") || e.target.closest(".game-result"))) return;
+  closePerson();
+}, true);
+
+function feedPerson(c) {
+  throwProjectile("snack", c, function () {
+    setExpr(c, "happy", 1300); hop(c, 320); squashKick(c, 5);
+    particles(c.x, c.y - c.h * 0.8, "heart", 8);
+    say(c, c.def.cat ? "喵！好吃！" : pick(SNACK_LINES), 1600);
+    sfx.pop(); gainStress(4);
+  });
+}
+function doPersonal(c, act) {
+  c.actIdx = ((c.actIdx || 0) + 1) % act.lines.length;
+  say(c, act.lines[c.actIdx], 2100);
+  setExpr(c, "happy", 1500);
+  gainStress(4);
+  c.nextThink = performance.now() + 3400;
+  var fxKind = { hearts: "heart", notes: "note", code: "code", star: "star", eat: "heart", purr: "heart", fish: "heart", chase: "star" }[act.kind] || "star";
+  particles(c.x, c.y - c.h * 0.85, fxKind, 9);
+  switch (act.kind) {
+    case "hearts": case "notes": case "star": hop(c, 380); squashKick(c, 6); sfx.chime(); break;
+    case "type": case "code":
+      stopWalk(c); c.state = "type"; c.stateT = 2600; c.el.classList.add("typing");
+      var n = 0, iv = setInterval(function () { sfx.click(); if (++n > 14) clearInterval(iv); }, 95);
+      break;
+    case "cheer": c.el.classList.add("cheering"); hop(c, 400); sfx.pop();
+      setTimeout(function () { c.el.classList.remove("cheering"); }, 1500); break;
+    case "sleepy": c.state = "sleep"; c.el.classList.add("sleeping"); sfx.snore();
+      setTimeout(function () {
+        if (!napMode && !overtime) { c.el.classList.remove("sleeping"); c.state = "idle"; hop(c, 280); say(c, c.def.id === "daidai" ? "五分钟到了，继续装忙" : "醒了醒了", 1500); }
+      }, 3200); break;
+    case "shake": c.el.classList.add("shaking"); hop(c, 300); sfx.boing(6);
+      setTimeout(function () { c.el.classList.remove("shaking"); }, 1600); break;
+    case "spin": c.rotV += 900; hop(c, 360); sfx.spin(); break;
+    case "walkDesk": { var sp = pick(DESK_SPOTS); walkTo(c, SW * sp.x, SH * sp.y, 170, "type", 2200); break; }
+    case "walkDoor": walkTo(c, DOOR_X - 40, SH * 0.82, 200, "cheer", 1400); break;
+    case "eat": c.state = "eat"; c.stateT = 2400; squashKick(c, 7); hop(c, 300); sfx.pop(); break;
+    case "purr": squashKick(c, 5); sfx.meow(); setTimeout(function () { sfx.meow(); }, 450); break;
+    case "fish": feedPerson(c); break;
+    case "chase":
+      walkTo(c, clampX(c.x + (Math.random() < 0.5 ? -170 : 170)), laneY(), 280);
+      setTimeout(function () { hop(c, 460); c.rotV += 540; particles(c.x, c.y - c.h, "star", 8); sfx.meow(); }, 650);
+      break;
+    default: hop(c, 340);
+  }
+  if (c.def.cat && act.kind !== "purr" && act.kind !== "chase") sfx.meow();
+}
+
+/* ================= pair chats ================= */
+var lastPairChat = 0;
+function maybePairChat(now) {
+  if (globalMode || napMode || pokeGame.active || now - lastPairChat < 7000) return;
+  lastPairChat = now;
+  var shuffled = PAIR_CHATS.slice().sort(function () { return Math.random() - 0.5; });
+  for (var i = 0; i < shuffled.length; i++) {
+    var a = byId(shuffled[i].a), b = byId(shuffled[i].b);
+    if (!a || !b || a.dragging || b.dragging) continue;
+    if (Math.abs(a.x - b.x) < 165 && Math.abs(a.floorY - b.floorY) < 70 && a.state !== "sleep" && b.state !== "sleep") {
+      (function (a, b, chat) {
+        a.facing = b.x >= a.x ? 1 : -1; b.facing = -a.facing;
+        say(a, chat.la, 2100);
+        setTimeout(function () { say(b, chat.lb, 2100); setExpr(b, "happy", 900); }, 1250);
+      })(a, b, shuffled[i]);
+      return;
+    }
+  }
 }
 
 /* ================= init ================= */
