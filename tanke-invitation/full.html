@@ -764,6 +764,20 @@
   }
   .fold-copy-inner .gala-sub{font-size:min(6.4vw,27px)}
   .fold-hint small{color:#b01e28;font-weight:600}
+  /* 地址导航：点地址或按钮直达高德定位 */
+  .loc-body{flex:1;min-width:0}
+  .addr-link{color:#8f1d22;font-weight:600;text-decoration:underline;text-decoration-color:rgba(176,30,40,.45);text-underline-offset:3px;-webkit-tap-highlight-color:transparent}
+  .addr-link:active{color:#c0272d}
+  .nav-btn{
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    margin-top:14px;min-height:50px;padding:12px 10px;border-radius:999px;white-space:nowrap;
+    background:linear-gradient(145deg,#c0272d,#8f1420);
+    border:1px solid rgba(236,210,138,.95);
+    box-shadow:0 10px 24px rgba(143,20,32,.32),inset 0 1px 0 rgba(255,243,214,.45);
+    color:#fff8ea;font-size:15.5px;font-weight:700;letter-spacing:.03em;
+    text-decoration:none;text-align:center;-webkit-tap-highlight-color:transparent;
+  }
+  .nav-btn:active{transform:scale(.98)}
 </style>
 </head>
 <body>
@@ -902,10 +916,11 @@
           <span class="info-icon" aria-hidden="true">
             <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 21s-6.5-5.4-6.5-10.4a6.5 6.5 0 1 1 13 0C18.5 15.6 12 21 12 21z"/><circle cx="12" cy="10.4" r="2.4"/></svg>
           </span>
-          <div>
+          <div class="loc-body">
             <p class="label">地点</p>
             <div class="value" data-bind="venue">艾芮尼宴会中心3楼鎏金厅</div>
-            <div class="sub" data-bind="address">江苏省苏州市常熟市琴川街道开元大道8号101</div>
+            <div class="sub"><a class="addr-link" data-bind="address" href="https://uri.amap.com/search?keyword=%E8%89%BE%E8%8A%AE%E5%B0%BC%E5%AE%B4%E4%BC%9A%E4%B8%AD%E5%BF%83%20%E5%B8%B8%E7%86%9F%E5%B8%82%E7%90%B4%E5%B7%9D%E8%A1%97%E9%81%93%E5%BC%80%E5%85%83%E5%A4%A7%E9%81%938%E5%8F%B7&amp;city=%E5%B8%B8%E7%86%9F" target="_blank" rel="noopener" aria-label="在高德地图中定位艾芮尼宴会中心">江苏省苏州市常熟市琴川街道开元大道8号101</a></div>
+            <a class="nav-btn" href="https://uri.amap.com/search?keyword=%E8%89%BE%E8%8A%AE%E5%B0%BC%E5%AE%B4%E4%BC%9A%E4%B8%AD%E5%BF%83%20%E5%B8%B8%E7%86%9F%E5%B8%82%E7%90%B4%E5%B7%9D%E8%A1%97%E9%81%93%E5%BC%80%E5%85%83%E5%A4%A7%E9%81%938%E5%8F%B7&amp;city=%E5%B8%B8%E7%86%9F" target="_blank" rel="noopener" aria-label="点击导航到艾芮尼宴会中心（高德地图）">📍 点击导航到宴会中心</a>
           </div>
         </div>
       </div>
