@@ -288,8 +288,6 @@
   .count-unit{font-size:12.5px;letter-spacing:.4em;text-indent:.4em;color:var(--ivory-faint);margin-top:4px;font-weight:600}
   .count-note{text-align:center;color:var(--ivory-faint);font-size:13.5px;letter-spacing:.12em;margin:16px 0 4px;line-height:1.8}
 
-  /* rsvp */
-  .rsvp-intro{color:var(--ivory-dim);line-height:1.95;font-size:15.5px;margin:0 0 18px}
   .field{margin-bottom:14px}
   .field label{display:block;font-size:13px;letter-spacing:.3em;color:var(--gold-pale);font-weight:700;margin-bottom:8px}
   .field input,.field select,.field textarea{
@@ -300,19 +298,6 @@
   .field textarea{line-height:1.7;resize:vertical}
   .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(195,154,69,.22)}
   .field input::placeholder,.field textarea::placeholder{color:rgba(255,240,205,.38)}
-  .attend-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
-  .attend-btn{
-    border:1px solid var(--line-soft);border-radius:13px;background:rgba(46,3,8,.5);
-    color:var(--ivory-dim);padding:14px 10px;font-size:16.5px;font-weight:700;letter-spacing:.16em;
-    transition:all .2s ease;min-height:56px;
-  }
-  .attend-btn small{display:block;font-size:12px;letter-spacing:.2em;font-weight:400;margin-top:4px;color:var(--ivory-faint)}
-  .attend-btn[aria-pressed="true"]{
-    border-color:rgba(247,231,187,.9);color:#4a0508;
-    background:var(--foil);background-size:220% 100%;
-    box-shadow:0 10px 24px rgba(0,0,0,.35);
-  }
-  .attend-btn[aria-pressed="true"] small{color:rgba(61,4,7,.65)}
   .gold-btn{
     width:100%;border:1px solid rgba(247,231,187,.9);border-radius:13px;
     background:var(--foil);background-size:220% 100%;color:#4a0508;
@@ -784,8 +769,6 @@
   .field input,.field select,.field textarea{background:#fffdf6;color:var(--ivory)}
   .field input::placeholder,.field textarea::placeholder{color:rgba(107,52,16,.38)}
   .field input:focus,.field select:focus,.field textarea:focus{box-shadow:0 0 0 3px rgba(195,154,69,.28)}
-  .attend-btn{background:rgba(255,255,255,.6)}
-  .attend-btn[aria-pressed="true"]{color:#5a2d08;box-shadow:0 10px 24px rgba(150,100,25,.3)}
   .gold-btn{color:#5a2d08;box-shadow:0 14px 30px rgba(150,100,25,.32)}
   .ghost-btn{background:rgba(255,255,255,.55);color:#8a5a10}
   .closing p{color:var(--ivory-dim)}
@@ -849,7 +832,7 @@
   .music-btn{background:rgba(255,252,244,.92);color:#b01e28;border-color:var(--line);box-shadow:0 12px 28px rgba(150,100,25,.3)}
   .music-btn .disc{border-color:rgba(195,154,69,.75)}
   .music-btn .bars i{background:#b01e28}
-  /* 滚动显现只做轻微上移，不隐藏内容，回执控件始终可达 */
+  /* 滚动显现只做轻微上移，不隐藏内容 */
   .reveal{opacity:1;transform:translateY(14px)}
   .reveal.in{opacity:1;transform:none}
 </style>
@@ -1048,35 +1031,6 @@
       <p class="count-note" id="cdNote">距离 2027年1月20日 18:00 开宴</p>
     </section>
 
-    <!-- 回执 -->
-    <section class="reveal" aria-label="出席回执">
-      <div class="sec-head">
-        <span class="sec-seal" aria-hidden="true">复</span>
-        <h2>出席回执</h2>
-        <span class="tail" aria-hidden="true"></span>
-        <span class="en2">RSVP</span>
-      </div>
-      <p class="rsvp-intro">请填写姓名并选择是否出席，生成回执文字后发给活动联系人即可。</p>
-      <div class="field">
-        <label for="guestName">您的姓名</label>
-        <input id="guestName" type="text" placeholder="请输入姓名" autocomplete="name" />
-      </div>
-      <div class="attend-row" role="group" aria-label="是否出席">
-        <button class="attend-btn" id="attendYes" type="button" aria-pressed="true">欣然赴约<small>我将出席</small></button>
-        <button class="attend-btn" id="attendNo" type="button" aria-pressed="false">遗憾缺席<small>暂无法出席</small></button>
-      </div>
-      <div class="field" id="guestCountField">
-        <label for="guestCount">出席人数（含本人）</label>
-        <select id="guestCount">
-          <option value="1">1 人</option>
-          <option value="2">2 人</option>
-          <option value="3">3 人</option>
-          <option value="4">4 人</option>
-          <option value="5">5 人</option>
-        </select>
-      </div>
-      <button class="gold-btn" id="copyRsvp" type="button">复制回执文字</button>
-    </section>
 
     <div class="closing reveal">
       <div class="ornament" style="justify-content:center;margin:0 0 22px" aria-hidden="true">
@@ -1321,34 +1275,6 @@
   $("copyInvite").addEventListener("click", function(){ copyText(inviteText(), "邀请文字已复制"); });
   $("copyInvite2").addEventListener("click", function(){ copyText(inviteText(), "邀请文字已复制"); });
 
-  /* ---- rsvp ---- */
-  var attending = true;
-  function setAttending(yes){
-    attending = yes;
-    $("attendYes").setAttribute("aria-pressed", yes ? "true" : "false");
-    $("attendNo").setAttribute("aria-pressed", yes ? "false" : "true");
-    $("guestCountField").style.display = yes ? "" : "none";
-  }
-  $("attendYes").addEventListener("click", function(){ setAttending(true); });
-  $("attendNo").addEventListener("click", function(){ setAttending(false); });
-  $("copyRsvp").addEventListener("click", function(){
-    var name = $("guestName").value.trim();
-    if(!name){
-      showToast("请先填写您的姓名");
-      $("guestName").focus();
-      return;
-    }
-    var d = derived();
-    var text;
-    if(attending){
-      text = "【年会回执】我是" + name + "，欣然赴约，将出席" +
-        (d.host ? d.host : "") + "年会「" + (d.theme || "大展宏图 羊年大吉") + "」，共 " +
-        $("guestCount").value + " 人。期待相聚！";
-    } else {
-      text = "【年会回执】我是" + name + "，很遗憾本次年会暂无法出席，预祝盛典圆满成功！";
-    }
-    copyText(text, "回执文字已复制，发给联系人即可");
-  });
 
   /* ---- scroll cue ---- */
   $("scrollCue").addEventListener("click", function(){
