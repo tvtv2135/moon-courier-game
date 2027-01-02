@@ -146,7 +146,7 @@ body.paused *,body.paused *::before,body.paused *::after{animation-play-state:pa
     <button class="ghostbtn" id="continueBtn" style="display:none">继续上次进度</button>
     <button class="ghostbtn" id="howBtn">玩法说明</button>
     <div id="chapSelect"></div>
-    <p class="covermeta">中文恐怖悬疑解密 · 序章+四章+终章 · 三结局 · 收集 10 个坏道碎片解锁真结局<br>建议戴耳机游玩 · 点「开始」后开启配音与 BGM（可在设置里关）<br>玩法：点热点探索 · 解密码 · 拖进度条找异常 · 推理配对 · 听敲门节奏 · 调温度 · QTE</p>
+    <p class="covermeta">中文恐怖悬疑解密 · 序章+四章+终章 · 三结局 · 收集 10 个坏道碎片解锁真结局<br>建议戴耳机游玩 · 点「开始」后开启配音、BGM 与环境音（可在设置里调音量）<br>玩法：点热点探索 · 解密码 · 拖进度条找异常 · 推理配对 · 听敲门节奏 · 调温度 · QTE</p>
   </section>
 
   <!-- GAME -->
@@ -183,7 +183,7 @@ var clamp=function(v,a,b){return Math.max(a,Math.min(b,v))};
 /* ============ state ============ */
 var S=null;
 function freshState(){return{step:0,erosion:0,shards:[],clues:[],items:[],att:0,evidence:false,unlocked:0,ended:null,
-  set:{voice:true,bgm:true,anim:true,vol:0.9,bgmVol:0.85}}}
+  set:{voice:true,bgm:true,anim:true,vol:1,bgmVol:1}}}
 S=freshState();
 var SAVE_KEY="reboot-save-v1";
 var _saveTimer=null;
@@ -207,22 +207,28 @@ function updateHUD(){var sh=S.shards.length+"/10",at=(S.att>0?"+":"")+S.att,er=S
   if(_hudCache.at!==at){_hudCache.at=at;$("hudAtt").textContent=at}
   if(_hudCache.er!==er){_hudCache.er=er;$("hudErosion").textContent=er;
     $("erosionFill").style.transform="scaleX("+(S.erosion/100)+")"}}
-/* ============ audio: BGM + SFX (WebAudio, 程序生成) ============ */
+/* ============ audio: BGM + 每章环境音 + SFX (WebAudio, 程序生成) ============ */
 var AC=null,master=null,bgmGain=null,bgmNodes=[],heartTimer=null,intensity=1,_ducked=false;
+var ambGain=null,ambNodes=[],ambTimers=[],ambChapter=-1,_ambGen=0;
+var BGM_BOOST=2.15; /* 滑杆之外再整体增益, 手机外放也清楚可闻; 压缩器防削波 */
+var _audioUnlocked=false,_suspendedByVis=false; /* 用户点过开始/授权音频后才允许 resume */
 function setBgmLevel(){if(!bgmGain||!AC)return;normSet();
-  var target=S.set.bgmVol*(_ducked?0.32:1);
+  var target=S.set.bgmVol*BGM_BOOST*(_ducked?0.75:1); /* 配音时只轻微压低, 氛围不消失 */
   try{bgmGain.gain.cancelScheduledValues(AC.currentTime);
     bgmGain.gain.setTargetAtTime(target,AC.currentTime,0.18)}catch(e){bgmGain.gain.value=target}}
 function duckBgm(on){_ducked=!!on;setBgmLevel()}
-function initAudio(){if(AC){if(AC.state==="suspended")AC.resume();return}
+function initAudio(){_audioUnlocked=true;
+  if(AC){if(AC.state==="suspended"&&!document.hidden){_suspendedByVis=false;
+    try{AC.resume()}catch(e){}}return}
   try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
   normSet();
   master=AC.createGain();master.gain.value=S.set.vol;
-  var comp=AC.createDynamicsCompressor(); /* 防削波爆音 */
-  comp.threshold.value=-16;comp.knee.value=18;comp.ratio.value=5;
+  var comp=AC.createDynamicsCompressor(); /* 防削波爆音, 阈值放宽让整体更响 */
+  comp.threshold.value=-14;comp.knee.value=20;comp.ratio.value=5;
   comp.attack.value=0.004;comp.release.value=0.24;
   master.connect(comp);comp.connect(AC.destination);
-  bgmGain=AC.createGain();bgmGain.gain.value=S.set.bgmVol;bgmGain.connect(master);
+  bgmGain=AC.createGain();bgmGain.gain.value=S.set.bgmVol*BGM_BOOST;bgmGain.connect(master);
+  ambGain=AC.createGain();ambGain.gain.value=1.3;ambGain.connect(bgmGain); /* 环境音随 BGM 滑杆, 再单独抬高 */
   if(S.set.bgm)startBGM();}
 var _noiseBuf=null;
 function noiseBuffer(){if(_noiseBuf)return _noiseBuf;
@@ -231,17 +237,89 @@ function noiseBuffer(){if(_noiseBuf)return _noiseBuf;
 function startBGM(){if(!AC||bgmNodes.length)return;
   var g=AC.createGain();g.gain.value=0.0;g.gain.linearRampToValueAtTime(1,AC.currentTime+2);g.connect(bgmGain);setBgmLevel();
   function osc(type,freq,vol){var o=AC.createOscillator(),og=AC.createGain();o.type=type;o.frequency.value=freq;og.gain.value=vol;o.connect(og);og.connect(g);o.start();return o}
-  osc("sine",55,0.20);osc("triangle",110,0.10);osc("sine",165,0.035); /* 冷柜嗡鸣+谐波, 外放可闻 */
+  /* 冷柜嗡鸣+中频谐波(手机喇叭对55Hz不敏感, 靠110/165/220Hz听清) */
+  osc("sine",55,0.34);osc("triangle",110,0.26);osc("sine",165,0.15);osc("sine",220,0.07);
   var rain=AC.createBufferSource();rain.buffer=noiseBuffer();rain.loop=true;
-  var rf=AC.createBiquadFilter();rf.type="lowpass";rf.frequency.value=1500;
-  var rg=AC.createGain();rg.gain.value=0.065;rain.connect(rf);rf.connect(rg);rg.connect(g);rain.start();
+  var rf=AC.createBiquadFilter();rf.type="lowpass";rf.frequency.value=2000;
+  var rg=AC.createGain();rg.gain.value=0.21;rain.connect(rf);rf.connect(rg);rg.connect(g);rain.start();
   bgmNodes=[g];
-  var beat=function(){if(!bgmNodes.length)return;thump(0.16+intensity*0.07,true);
-    setTimeout(function(){thump(0.11+intensity*0.05,true)},240);
-    heartTimer=setTimeout(beat,1700-intensity*240)};
-  beat();}
+  var beat=function(){if(!bgmNodes.length)return;
+    if(document.hidden){heartTimer=setTimeout(beat,600);return} /* 切后台不堆积心跳 */
+    thump(Math.min(0.64,0.38+intensity*0.09),true);
+    setTimeout(function(){if(bgmNodes.length&&!document.hidden)
+      thump(Math.min(0.46,0.26+intensity*0.07),true)},240);
+    heartTimer=setTimeout(beat,Math.max(780,1700-intensity*240))};
+  beat();setAmbience(cur?cur.ch:0);}
 function stopBGM(){bgmNodes.forEach(function(n){try{n.disconnect()}catch(e){}});bgmNodes=[];
-  if(heartTimer)clearTimeout(heartTimer)}
+  if(heartTimer)clearTimeout(heartTimer);stopAmbience();ambChapter=-1}
+/* ---- 每章环境音层: 切章时整层替换, 源节点全部停掉, 不累积卡顿 ---- */
+function stopAmbience(){_ambGen++;ambTimers.forEach(function(t){clearTimeout(t)});ambTimers=[];
+  ambNodes.forEach(function(n){try{n.stop()}catch(e){}try{n.disconnect()}catch(e){}});ambNodes=[]}
+function setAmbience(ch){if(!AC||!ambGain||!S.set.bgm)return;
+  if(ch===ambChapter&&ambNodes.length)return;
+  stopAmbience();ambChapter=ch;var gen=_ambGen;
+  var g=AC.createGain();g.gain.value=0;
+  g.gain.linearRampToValueAtTime(1,AC.currentTime+1.2);g.connect(ambGain);ambNodes.push(g);
+  function noise(type,freq,vol,q){var s=AC.createBufferSource();s.buffer=noiseBuffer();s.loop=true;
+    var f=AC.createBiquadFilter();f.type=type;f.frequency.value=freq;if(q)f.Q.value=q;
+    var ng=AC.createGain();ng.gain.value=vol;s.connect(f);f.connect(ng);ng.connect(g);s.start();
+    ambNodes.push(s);return ng}
+  function tone(type,freq,vol){var o=AC.createOscillator(),og=AC.createGain();
+    o.type=type;o.frequency.value=freq;og.gain.value=vol;
+    o.connect(og);og.connect(g);o.start();ambNodes.push(o);return og}
+  function every(min,max,fn){var run=function(){if(gen!==_ambGen)return;
+      if(!document.hidden&&S.set.bgm)fn();
+      ambTimers.push(setTimeout(run,min+Math.random()*(max-min)))};
+    ambTimers.push(setTimeout(run,min+Math.random()*(max-min)))}
+  function drip(v){var t=AC.currentTime,o=AC.createOscillator(),og=AC.createGain();o.type="sine";
+    o.frequency.setValueAtTime(1350,t);o.frequency.exponentialRampToValueAtTime(620,t+0.09);
+    og.gain.setValueAtTime(0.0001,t);og.gain.exponentialRampToValueAtTime(v,t+0.012);
+    og.gain.exponentialRampToValueAtTime(0.0001,t+0.22);
+    o.connect(og);og.connect(g);o.start(t);o.stop(t+0.25)}
+  function metal(v,base){[0,1,2].forEach(function(i){var t=AC.currentTime+i*0.07+Math.random()*0.03;
+    var o=AC.createOscillator(),og=AC.createGain();o.type="triangle";
+    o.frequency.value=base*(1+Math.random()*0.6)+i*700;
+    og.gain.setValueAtTime(v/(i+1),t);og.gain.exponentialRampToValueAtTime(0.0001,t+0.18);
+    o.connect(og);og.connect(g);o.start(t);o.stop(t+0.2)})}
+  function stepSnd(v){var t=AC.currentTime,o=AC.createOscillator(),og=AC.createGain();o.type="sine";
+    o.frequency.setValueAtTime(95,t);o.frequency.exponentialRampToValueAtTime(48,t+0.12);
+    og.gain.setValueAtTime(v,t);og.gain.exponentialRampToValueAtTime(0.0001,t+0.16);
+    o.connect(og);og.connect(g);o.start(t);o.stop(t+0.18)}
+  function crackle(v){var t=AC.currentTime,s=AC.createBufferSource();s.buffer=noiseBuffer();
+    var f=AC.createBiquadFilter();f.type="bandpass";f.frequency.value=2800+Math.random()*2200;f.Q.value=2;
+    var ng=AC.createGain();ng.gain.setValueAtTime(v,t);
+    ng.gain.exponentialRampToValueAtTime(0.0001,t+0.06);
+    s.connect(f);f.connect(ng);ng.connect(g);s.start(t,Math.random()*1.5);s.stop(t+0.08)}
+  if(ch===0){ /* 序章: 雨打窗 + 维修店日光灯电流 */
+    noise("lowpass",1700,0.20);noise("bandpass",900,0.05,0.5);
+    tone("sine",120,0.028);tone("sawtooth",100,0.016);
+    every(2500,6000,function(){crackle(0.06)});}
+  else if(ch===1){ /* 第一章: 夜视录像电流噪点 + 冷柜嗡鸣 */
+    noise("bandpass",3400,0.075,0.6);noise("highpass",5200,0.04);
+    tone("sine",110,0.15);tone("triangle",165,0.07);
+    every(1800,4500,function(){crackle(0.09)});}
+  else if(ch===2){ /* 第二章: 浴室滴水 + 镜面嗡鸣 */
+    noise("lowpass",1200,0.055);tone("sine",98,0.05);
+    var mg=tone("sine",392,0.05);tone("sine",784,0.02);
+    var lfo=AC.createOscillator(),lg=AC.createGain();lfo.frequency.value=0.13;lg.gain.value=0.02;
+    lfo.connect(lg);lg.connect(mg.gain);lfo.start();ambNodes.push(lfo);
+    every(1300,3000,function(){drip(0.24)});}
+  else if(ch===3){ /* 第三章: 走廊脚步 / 远处敲门 / 钥匙串 */
+    noise("lowpass",420,0.10);tone("sine",120,0.022);
+    every(2600,4200,function(){stepSnd(0.30);
+      setTimeout(function(){if(gen===_ambGen&&!document.hidden)stepSnd(0.24)},480)});
+    every(7000,13000,function(){metal(0.10,3600)});
+    every(10000,18000,function(){stepSnd(0.34);
+      setTimeout(function(){if(gen===_ambGen&&!document.hidden)stepSnd(0.34)},420)});}
+  else if(ch===4){ /* 第四章: 冷库嗡鸣 + 铁链 + 滴水 */
+    tone("sine",55,0.20);tone("sine",110,0.17);tone("triangle",165,0.08);
+    noise("lowpass",850,0.13);
+    every(3000,7000,function(){metal(0.13,2100)});
+    every(2200,5200,function(){drip(0.18)});}
+  else{ /* 终章: 低频压迫 + 稀疏铁链, 心跳由 intensity 加重加快 */
+    tone("sine",65,0.20);tone("sine",98,0.11);tone("triangle",147,0.05);
+    noise("lowpass",600,0.07);
+    every(5000,10000,function(){metal(0.08,2100)});}}
 function thump(v,viaBgm){if(!AC)return;var o=AC.createOscillator(),g=AC.createGain();
   o.type="sine";o.frequency.setValueAtTime(72,AC.currentTime);
   o.frequency.exponentialRampToValueAtTime(42,AC.currentTime+0.16);
@@ -429,8 +507,8 @@ C:{img:"morning",title:"真结局 C · 坏道保留",who:"孙大帅",voice:1,
 /* ============ 引擎 ============ */
 var cur=null,solved=false,hintLv=0,typeTimer=null,fullText="";
 function chapterStart(ch){for(var i=0;i<STEPS.length;i++)if(STEPS[i].ch===ch)return i;return 0}
-function normSet(){if(S.set.bgmVol==null)S.set.bgmVol=0.85;
-  if(S.set.vol==null)S.set.vol=0.9}
+function normSet(){if(S.set.bgmVol==null)S.set.bgmVol=1;
+  if(S.set.vol==null)S.set.vol=1}
 function startGame(fromStep,keep){normSet();
   if(!keep){var set=S.set;S=freshState();S.set=set}
   S.step=fromStep||0;
@@ -450,6 +528,7 @@ function renderStep(){
   solved=!cur.puzzle;hintLv=0;
   S.unlocked=Math.max(S.unlocked,cur.ch);
   intensity=1+cur.ch*0.35;
+  setAmbience(cur.ch); /* 每章换对应环境音 */
   $("hudChapter").textContent=CHAPTERS[cur.ch];
   var st=$("stage");st.classList.remove("shake","glitch");
   var oldImg=st.querySelector("img.scene"),im;
@@ -767,7 +846,7 @@ function timingPuzzle(title,btnText,need,speed){
 function showEnding(key){stopSpeak();S.ended=key;S.unlocked=5;save();flushSave();
   var gimg=document.querySelector("#game #stage img.scene");
   if(gimg)gimg.removeAttribute("src");
-  var e=ENDINGS[key];intensity=key==="C"?0.6:1.6;
+  var e=ENDINGS[key];intensity=key==="C"?0.6:1.6;setAmbience(5);
   $("game").style.display="none";$("hud").classList.remove("on");
   var box=$("endingBox");box.style.display="block";
   var pct=Math.round((S.shards.length/10*0.5+Math.min(S.clues.length,12)/12*0.5)*100);
@@ -823,12 +902,12 @@ $("setBtn").onclick=function(){sfx("click");renderSettings()};
 function renderSettings(){normSet();
   function row(label,key){return '<div class="setrow"><span>'+label+'</span><button data-k="'+key+'">'+
     (S.set[key]?"开":"关")+"</button></div>"}
-  openModal("<h3>⚙ 设置</h3>"+row("配音（中文语音合成）","voice")+row("BGM（冷柜嗡鸣·心跳·雨声）","bgm")+
+  openModal("<h3>⚙ 设置</h3>"+row("配音（中文语音合成）","voice")+row("BGM+环境音（雨声·冷柜·心跳）","bgm")+
     row("动画效果","anim")+
     '<div class="setrow"><span>音量</span><input type="range" id="volRange" min="0" max="100" value="'+
     Math.round(S.set.vol*100)+'" style="width:150px"></div>'+
-    '<div class="setrow"><span>BGM 音量</span><input type="range" id="bgmVolRange" min="0" max="100" value="'+
-    Math.round((S.set.bgmVol==null?0.85:S.set.bgmVol)*100)+'" style="width:150px"></div>'+
+    '<div class="setrow"><span>BGM/环境音 音量</span><input type="range" id="bgmVolRange" min="0" max="100" value="'+
+    Math.round((S.set.bgmVol==null?1:S.set.bgmVol)*100)+'" style="width:150px"></div>'+
     '<div class="setrow"><span>重开本章</span><button id="restartChap">重开</button></div>'+
     '<div class="setrow"><span>回到封面</span><button id="toCover">封面</button></div>');
   $("sheet").querySelectorAll("button[data-k]").forEach(function(b){
@@ -853,7 +932,7 @@ $("howBtn").onclick=function(){initAudio();sfx("click");
   "<li>卡住就点「提示」，分两级，越点越具体，不会卡死。</li>"+
   "<li>选择会影响<b>老张态度</b>和<b>坏道侵蚀</b>，侵蚀太高画面会故障，但不会死亡。</li>"+
   "<li>进度自动存档，关掉页面下次可继续。通关后可章节重玩收集碎片。</li>"+
-  "<li>配音为设备中文语音合成，不同角色音调不同；无中文语音时只有字幕。BGM为程序生成的氛围声。</li></ul>")};
+  "<li>配音为设备中文语音合成，不同角色音调不同；无中文语音时只有字幕。BGM与每章环境音（雨声、滴水、铁链、心跳等）为程序生成，音量可在设置里调。</li></ul>")};
 /* ============ 封面 ============ */
 function refreshCover(){flushSave();var sv=loadSave();
   var hero=$("heroImg");if(hero&&!hero.getAttribute("src"))hero.src=IMGS.characters;
@@ -878,10 +957,15 @@ setTimeout(function(){_preKey="shop";_preImg=new Image();
 document.addEventListener("visibilitychange",function(){
   document.body.classList.toggle("paused",document.hidden);
   if(document.hidden){flushSave();
-    if(AC&&AC.state==="running")AC.suspend();
+    /* 挂起整个 AudioContext: 各章持续的雨声/电流/嗡鸣振荡器与噪声源一并静音 */
+    if(AC&&_audioUnlocked&&AC.state!=="suspended"){_suspendedByVis=true;
+      try{var p=AC.suspend();if(p&&p.catch)p.catch(function(){})}catch(e){}}
     try{if("speechSynthesis" in window)speechSynthesis.pause()}catch(e){}}
-  else{if(AC&&S.set.bgm&&AC.state==="suspended")AC.resume();
-    try{if("speechSynthesis" in window)speechSynthesis.resume()}catch(e){}}});
+  else{/* 只恢复被切后台挂起的那次; 用户未点开始/未授权音频时不强行 resume */
+    if(AC&&_audioUnlocked&&_suspendedByVis){_suspendedByVis=false;
+      try{var q=AC.resume();if(q&&q.catch)q.catch(function(){})}catch(e){}}
+    if(_audioUnlocked)
+      try{if("speechSynthesis" in window)speechSynthesis.resume()}catch(e){}}});
 window.addEventListener("pagehide",flushSave);
 </script>
 </body>
