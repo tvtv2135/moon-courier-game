@@ -128,6 +128,41 @@ input[type=range]{width:100%;height:44px;accent-color:var(--teal);touch-action:p
 .stat{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
 .stat b{display:block;font-size:26px;color:var(--teal)}
 .stat span{font-size:13px;color:var(--dim)}
+/* ---- 可移动角色：孙大帅小人 + 虚拟摇杆 + 调查提示 ---- */
+#charWrap{position:absolute;left:0;top:0;width:74px;height:106px;z-index:6;pointer-events:none;will-change:transform}
+#charShadow{position:absolute;left:50%;bottom:-5px;width:52px;height:13px;margin-left:-26px;border-radius:50%;background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.62),transparent 70%)}
+#charLabel{position:absolute;left:50%;top:-19px;transform:translateX(-50%);font-size:10px;letter-spacing:.18em;color:#ffe9a8;background:rgba(0,0,0,.45);padding:2px 7px 2px 9px;border-radius:999px;white-space:nowrap}
+#charFlip{position:absolute;inset:0;transform-origin:50% 100%;will-change:transform}
+#charFlip svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+#charWrap .legL,#charWrap .legR,#charWrap .armL,#charWrap .armR{transform-box:view-box}
+#charWrap .legL{transform-origin:34px 76px}#charWrap .legR{transform-origin:46px 76px}
+#charWrap .armL{transform-origin:24px 50px}#charWrap .armR{transform-origin:56px 50px}
+#charWrap.walking .legL{animation:legSwing .36s ease-in-out infinite alternate}
+#charWrap.walking .legR{animation:legSwing .36s ease-in-out infinite alternate-reverse}
+#charWrap.walking .armL{animation:armSwing .36s ease-in-out infinite alternate-reverse}
+#charWrap.walking .armR{animation:armSwing .36s ease-in-out infinite alternate}
+#charWrap.walking .charBody{animation:charBob .18s ease-in-out infinite alternate}
+@keyframes legSwing{from{transform:rotate(-19deg)}to{transform:rotate(19deg)}}
+@keyframes armSwing{from{transform:rotate(-15deg)}to{transform:rotate(15deg)}}
+@keyframes charBob{from{transform:translateY(0)}to{transform:translateY(-3.2px)}}
+#joyBase{position:absolute;left:12px;bottom:12px;width:92px;height:92px;border-radius:50%;z-index:7;
+  border:1.5px solid rgba(95,212,196,.55);background:radial-gradient(circle at 50% 50%,rgba(16,21,26,.28),rgba(16,21,26,.55));
+  touch-action:none;opacity:.72;cursor:pointer}
+#joyBase.active{opacity:1;border-color:rgba(95,212,196,.95)}
+#joyKnob{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;
+  background:radial-gradient(circle at 38% 32%,#2c6a5f,#14332e);border:1.5px solid rgba(200,255,233,.8);
+  display:flex;align-items:center;justify-content:center;color:#c8ffe9;font-size:15px;pointer-events:none;will-change:transform}
+#joyHint{position:absolute;left:12px;bottom:108px;z-index:7;font-size:11px;color:#c8ffe9;background:rgba(0,0,0,.45);
+  padding:3px 8px;border-radius:999px;letter-spacing:.06em;pointer-events:none;white-space:nowrap}
+#investBtn{position:absolute;right:12px;bottom:12px;z-index:8;display:none;min-height:48px;padding:11px 18px;
+  font-size:16px;border-radius:999px;border-color:var(--amber);background:rgba(42,33,19,.92);color:#ffe9a8;
+  box-shadow:0 0 0 2px rgba(232,179,75,.35),0 6px 18px rgba(0,0,0,.5);animation:pulse 1.2s infinite}
+#investBtn.on{display:block}
+.hotspot.near{border-color:var(--amber);background:rgba(232,179,75,.30);color:#fff3d6;
+  box-shadow:0 0 0 4px rgba(232,179,75,.35),0 0 22px rgba(232,179,75,.75);animation:pulse 1s infinite}
+.shard.near{text-shadow:0 0 12px #e8b34b,0 0 4px #fff,0 0 3px #000}
+@media(max-width:560px){#charWrap{width:62px;height:90px}#joyBase{width:84px;height:84px}#joyHint{bottom:100px}}
+@media(prefers-reduced-motion:reduce){#charWrap.walking .legL,#charWrap.walking .legR,#charWrap.walking .armL,#charWrap.walking .armR,#charWrap.walking .charBody,#investBtn{animation:none!important}}
 body.noanim *,body.noanim *::before,body.noanim *::after{animation:none!important;transition:none!important}
 body.paused *,body.paused *::before,body.paused *::after{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){.kenburns,.fog,.hotspot,.shard,.nightvision,.nvnoise,.rec span{animation:none!important}}
@@ -149,7 +184,7 @@ body.paused *,body.paused *::before,body.paused *::after{animation-play-state:pa
     <button class="ghostbtn" id="continueBtn" style="display:none">继续上次进度</button>
     <button class="ghostbtn" id="howBtn">玩法说明</button>
     <div id="chapSelect"></div>
-    <p class="covermeta">中文恐怖悬疑解密 · 序章+四章+终章 · 三结局 · 收集 10 个坏道碎片解锁真结局<br>建议戴耳机游玩 · 每句台词出现时自动播放对应角色配音（女生叙事旁白+孙大帅/王天霸/老张各有声线，设置里可关）<br>玩法：点热点探索 · 解密码 · 拖进度条找异常 · 推理配对 · 听敲门节奏 · 调温度 · QTE</p>
+    <p class="covermeta">中文恐怖悬疑解密 · 序章+四章+终章 · 三结局 · 收集 10 个坏道碎片解锁真结局<br>建议戴耳机游玩 · 每句台词出现时自动播放对应角色配音（女生叙事旁白+孙大帅/王天霸/老张各有声线，设置里可关）<br>玩法：左下摇杆 / 点地面 / WASD 控制孙大帅走动，走到标记处调查 · 解密码 · 拖进度条找异常 · 推理配对 · 听敲门节奏 · 调温度 · QTE</p>
   </section>
 
   <!-- GAME -->
@@ -579,6 +614,7 @@ var cur=null,solved=false,hintLv=0,typeTimer=null,fullText="";
 function chapterStart(ch){for(var i=0;i<STEPS.length;i++)if(STEPS[i].ch===ch)return i;return 0}
 function normSet(){if(S.set.bgmVol==null)S.set.bgmVol=1;
   if(S.set.vol==null)S.set.vol=1;
+  if(S.set.charMove==null)S.set.charMove=true; /* 移动小人默认开 */
   if(S.set.voiceV2==null){S.set.voice=true;S.set.voiceV2=1}} /* 旧TTS开关不沿用, 新剧情配音默认开 */
 function startGame(fromStep,keep){normSet();
   if(!keep){var set=S.set;S=freshState();S.set=set}
@@ -631,6 +667,9 @@ function renderStep(){
   $("nextBtn").textContent=S.step>=STEPS.length-1?"进入结局 ▸":"继续 ▸";
   if(cur.choices)renderChoices(cur.choices);
   if(cur.puzzle)PUZZLES[cur.puzzle](cur);
+  buildCharOverlay(st); /* 孙大帅小人+摇杆，位置重置到场景入口 */
+  decorateInteractables(); /* 热点/碎片：太远先走过去再触发 */
+  refreshProximity();
   updateHUD();save();preloadNext();
   if(window.scrollY>4)window.scrollTo(0,0);}
 function typeText(t){fullText=t;var el=$("text");el.textContent="";
@@ -663,6 +702,201 @@ $("nextBtn").onclick=function(){sfx("click"); /* 推进切句：renderStep 停�
   S.step++;renderStep()};
 $("hintBtn").onclick=function(){if(!cur||!cur.hint){toast("这一幕没有谜题，点继续就好");return}
   showFeedback("提示："+cur.hint[Math.min(hintLv,cur.hint.length-1)],false);hintLv++;sfx("click")};
+/* ============ 可移动角色：孙大帅小人 ============
+   手机左下虚拟摇杆 / 点按地面走过去 / 电脑 WASD·方向键；空格或点「调查」触发附近热点。
+   离热点太远时点热点，角色自动走过去再触发。移动只用 transform + rAF，静止时不跑循环。 */
+var CHAR={x:33,y:90,dir:1,target:null,pending:null,keys:{},keyHold:{},joyX:0,joyY:0,joyId:null,
+  groundId:null,raf:0,last:0,nearBtn:null,bypass:null,walking:false};
+var charEls=null;
+var CHAR_SVG='<svg viewBox="0 0 80 110" aria-hidden="true">'+
+ '<g class="legL"><rect x="29" y="72" width="9" height="25" rx="3.5" fill="#2b2f36"/><rect x="26.5" y="95" width="13" height="6.5" rx="3" fill="#14161a"/></g>'+
+ '<g class="legR"><rect x="42" y="72" width="9" height="25" rx="3.5" fill="#23272e"/><rect x="40.5" y="95" width="13" height="6.5" rx="3" fill="#14161a"/></g>'+
+ '<g class="charBody">'+
+ '<path d="M26 45 Q40 33 54 45 L51 52 Q40 45 29 52 Z" fill="#463723"/>'+ /* 兜帽 */
+ '<g class="armL"><rect x="15" y="47" width="10.5" height="27" rx="5" fill="#54432c"/><circle cx="20.5" cy="76" r="4.6" fill="#e9b58c"/></g>'+
+ '<g class="armR"><rect x="54.5" y="47" width="10.5" height="27" rx="5" fill="#4c3c27"/><circle cx="59.5" cy="76" r="4.6" fill="#e9b58c"/></g>'+
+ '<path d="M24 46 Q40 40 56 46 L58.5 77 Q40 84 21.5 77 Z" fill="#5d4a30"/>'+ /* 棕色工装外套 */
+ '<path d="M33 44 L40 58 L47 44 L44 42 L40 50 L36 42 Z" fill="#33302c"/>'+ /* 内搭 */
+ '<path d="M40 56 L40 80" stroke="#3a2d1b" stroke-width="2"/>'+
+ '<path d="M27 47 L55 75" stroke="#2e2417" stroke-width="5" stroke-linecap="round"/>'+ /* 斜挎带 */
+ '<rect x="50" y="69" width="15" height="12.5" rx="2.5" fill="#6e5836" stroke="#463723" stroke-width="1.4"/>'+ /* 挎包 */
+ '<path d="M50 74 L65 74" stroke="#463723" stroke-width="1.4"/>'+
+ '<rect x="35.5" y="54" width="9" height="4.5" rx="1.5" fill="#1d2126"/>'+
+ '<rect x="30.5" y="58" width="19" height="13.5" rx="2.5" fill="#15181c"/>'+ /* 相机 */
+ '<circle cx="40" cy="64.8" r="4.6" fill="#0d2b28" stroke="#5fd4c4" stroke-width="1.5"/>'+
+ '<circle cx="38.6" cy="63.4" r="1.3" fill="#c8ffe9"/>'+
+ '<rect x="36" y="41" width="8" height="7" fill="#d99f73"/>'+ /* 脖子 */
+ '<circle cx="24.5" cy="30" r="4" fill="#e9b58c"/><circle cx="55.5" cy="30" r="4" fill="#e9b58c"/>'+
+ '<rect x="25" y="13" width="30" height="31" rx="13" fill="#e9b58c"/>'+ /* 脸 */
+ '<path d="M24 29 Q21.5 9 40 8.5 Q58.5 9 56 29 Q54.5 18.5 46 17 Q37.5 15 30.5 18.5 Q25.5 21 24 29 Z" fill="#191512"/>'+ /* 头发 */
+ '<circle cx="33" cy="31" r="6" fill="rgba(200,255,233,.10)" stroke="#22252a" stroke-width="1.6"/>'+
+ '<circle cx="47" cy="31" r="6" fill="rgba(200,255,233,.10)" stroke="#22252a" stroke-width="1.6"/>'+ /* 眼镜 */
+ '<path d="M39 31 L41 31 M27 30 L24.5 29 M53 30 L55.5 29" stroke="#22252a" stroke-width="1.6"/>'+
+ '<circle cx="33" cy="31" r="1.45" fill="#1c1a17"/><circle cx="47" cy="31" r="1.45" fill="#1c1a17"/>'+
+ '<circle cx="52.6" cy="36.2" r="1.15" fill="#4a3220"/>'+ /* 眼角小痣 */
+ '<path d="M36 40.5 Q40 42.5 44 40.5" stroke="#9a6544" stroke-width="1.6" fill="none" stroke-linecap="round"/>'+
+ '</g></svg>';
+function charOn(){return S.set.charMove!==false}
+function gameVisible(){return $("game").style.display==="block"}
+function setWalking(on){if(CHAR.walking===on)return;CHAR.walking=on;
+  if(charEls)charEls.wrap.classList.toggle("walking",on)}
+function updateCharTransform(){if(!charEls)return;var st=$("stage");
+  var w=st.clientWidth,h=st.clientHeight;if(!w||!h)return;
+  charEls.wrap.style.transform="translate("+(CHAR.x/100*w)+"px,"+(CHAR.y/100*h)+"px) translate(-50%,-100%)";
+  var s=0.78+(CHAR.y-64)/33*0.42; /* 越靠前越大，营造纵深 */
+  charEls.flip.style.transform="scale("+s.toFixed(3)+") scaleX("+CHAR.dir+")";
+  charEls.wrap.style.zIndex=CHAR.y>=78?6:4}
+function distToBtn(btn){var hx=parseFloat(btn.style.left)||50,hy=parseFloat(btn.style.top)||50;
+  var dx=CHAR.x-hx,dy=(CHAR.y-13)-hy;return Math.sqrt(dx*dx+dy*dy*2.25)}
+function interactables(){return Array.prototype.filter.call(
+  $("stage").querySelectorAll(".hotspot,.shard"),
+  function(b){return b.isConnected&&!b.classList.contains("done")})}
+function refreshProximity(){if(!charEls)return;
+  var best=null,bestD=17;
+  if(charOn()&&gameVisible())interactables().forEach(function(b){
+    var d=distToBtn(b);if(d<=bestD){bestD=d;best=b}});
+  if(CHAR.nearBtn&&CHAR.nearBtn!==best)CHAR.nearBtn.classList.remove("near");
+  CHAR.nearBtn=best;
+  if(best){best.classList.add("near");
+    var label=best.classList.contains("shard")?"◆ 拾取坏道碎片":
+      "🔍 调查 · "+(best.title||best.getAttribute("aria-label")||"标记");
+    if(charEls.invest.textContent!==label)charEls.invest.textContent=label;
+    charEls.invest.classList.add("on")}
+  else charEls.invest.classList.remove("on")}
+function walkTo(x,y,pending){CHAR.target={x:clamp(x,7,93),y:clamp(y,64,97)};
+  CHAR.pending=pending||null;startCharLoop()}
+function cancelAutoWalk(){CHAR.target=null;CHAR.pending=null}
+function startCharLoop(){if(CHAR.raf)return;CHAR.last=performance.now();
+  CHAR.raf=requestAnimationFrame(charTick)}
+function stopCharLoop(){if(CHAR.raf)cancelAnimationFrame(CHAR.raf);
+  CHAR.raf=0;setWalking(false)}
+function charTick(t){CHAR.raf=0;
+  if(!charEls||!charEls.wrap.isConnected||!gameVisible()||!charOn()){
+    setWalking(false);return}
+  var dt=Math.min(0.05,Math.max(0,(t-CHAR.last)/1000));CHAR.last=t;
+  var vx=0,vy=0,keyVec=false,nowMs=performance.now();
+  function keyActive(d){return CHAR.keys[d]||nowMs<(CHAR.keyHold[d]||0)}
+  if(keyActive("left")){vx-=1;keyVec=true}if(keyActive("right")){vx+=1;keyVec=true}
+  if(keyActive("up")){vy-=1;keyVec=true}if(keyActive("down")){vy+=1;keyVec=true}
+  if(keyVec){var m=Math.sqrt(vx*vx+vy*vy);vx/=m;vy/=m}
+  else{vx=CHAR.joyX;vy=CHAR.joyY}
+  var moving=false,arriveBtn=null;
+  if(vx||vy){cancelAutoWalk(); /* 手动输入取消自动走向热点 */
+    CHAR.x=clamp(CHAR.x+vx*38*dt,7,93);
+    CHAR.y=clamp(CHAR.y+vy*27*dt,64,97);
+    if(vx>0.05)CHAR.dir=1;else if(vx<-0.05)CHAR.dir=-1;
+    moving=true}
+  else if(CHAR.target){var dx=CHAR.target.x-CHAR.x,dy=CHAR.target.y-CHAR.y;
+    var dist=Math.sqrt(dx*dx+dy*dy*1.96),step=44*dt;
+    if(dist<=Math.max(0.9,step)){CHAR.x=CHAR.target.x;CHAR.y=CHAR.target.y;
+      arriveBtn=CHAR.pending;cancelAutoWalk()}
+    else{var f=step/dist;CHAR.x+=dx*f;CHAR.y+=dy*f;
+      if(dx>0.3)CHAR.dir=1;else if(dx<-0.3)CHAR.dir=-1;
+      moving=true}}
+  setWalking(moving);updateCharTransform();refreshProximity();
+  if(arriveBtn&&arriveBtn.isConnected&&!arriveBtn.classList.contains("done")){
+    CHAR.bypass=arriveBtn;arriveBtn.click(); /* 走到热点自动触发原有调查剧情 */
+    setTimeout(refreshProximity,30)}
+  if(keyVec||CHAR.joyX||CHAR.joyY||CHAR.target)
+    CHAR.raf=requestAnimationFrame(charTick);
+  else setWalking(false)}
+function decorateInteractables(){
+  interactables().forEach(function(btn){
+    if(btn.dataset.walkDecor)return;btn.dataset.walkDecor="1";
+    btn.addEventListener("click",function(e){
+      if(CHAR.bypass===btn){CHAR.bypass=null;return}
+      if(!charOn()||btn.classList.contains("done"))return;
+      if(distToBtn(btn)<=17)return; /* 已在附近，直接调查 */
+      e.preventDefault();e.stopImmediatePropagation(); /* 太远：先走过去 */
+      walkTo(parseFloat(btn.style.left)||50,
+        clamp((parseFloat(btn.style.top)||50)+15,64,97),btn)},true);
+    btn.addEventListener("click",function(){setTimeout(refreshProximity,30)})})}
+function applyCharSetting(){if(!charEls)return;var on=charOn();
+  charEls.wrap.style.display=on?"":"none";
+  charEls.joy.style.display=on?"":"none";
+  charEls.hint.style.display=on?"":"none";
+  $("stage").style.touchAction=on?"none":"";
+  if(!on){stopCharLoop();cancelAutoWalk();
+    if(CHAR.nearBtn)CHAR.nearBtn.classList.remove("near");
+    CHAR.nearBtn=null;charEls.invest.classList.remove("on")}
+  else{updateCharTransform();refreshProximity()}}
+function buildCharOverlay(st){
+  CHAR.x=33;CHAR.y=90;CHAR.dir=1;CHAR.keys={};CHAR.joyX=0;CHAR.joyY=0;
+  CHAR.joyId=null;CHAR.groundId=null;CHAR.nearBtn=null;CHAR.walking=false;
+  cancelAutoWalk();
+  var wrap=document.createElement("div");wrap.id="charWrap";
+  wrap.setAttribute("aria-hidden","true");
+  wrap.innerHTML='<div id="charShadow"></div><div id="charLabel">孙大帅</div>'+
+    '<div id="charFlip">'+CHAR_SVG+"</div>";
+  st.appendChild(wrap);
+  var hint=document.createElement("div");hint.id="joyHint";
+  hint.textContent="🕹 摇杆 · 点地 · WASD";st.appendChild(hint);
+  var joy=document.createElement("div");joy.id="joyBase";
+  joy.setAttribute("role","application");joy.setAttribute("aria-label","虚拟摇杆，拖动控制孙大帅移动");
+  joy.innerHTML='<div id="joyKnob">✥</div>';st.appendChild(joy);
+  var invest=document.createElement("button");invest.id="investBtn";
+  invest.textContent="🔍 调查";st.appendChild(invest);
+  charEls={wrap:wrap,flip:wrap.querySelector("#charFlip"),joy:joy,
+    knob:joy.querySelector("#joyKnob"),hint:hint,invest:invest};
+  function updateJoy(e){var r=joy.getBoundingClientRect();
+    var dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+    var maxR=r.width/2-8,d=Math.sqrt(dx*dx+dy*dy);
+    var ox=d>maxR?dx/d*maxR:dx,oy=d>maxR?dy/d*maxR:dy;
+    charEls.knob.style.transform="translate("+ox+"px,"+oy+"px)";
+    var mag=Math.min(1,d/maxR);
+    if(mag<0.16){CHAR.joyX=0;CHAR.joyY=0}
+    else{var s=(mag-0.16)/0.84/d;CHAR.joyX=dx*s;CHAR.joyY=dy*s}}
+  joy.addEventListener("pointerdown",function(e){if(!charOn())return;
+    e.preventDefault();cancelAutoWalk();CHAR.joyId=e.pointerId;
+    try{joy.setPointerCapture(e.pointerId)}catch(err){}
+    joy.classList.add("active");updateJoy(e);startCharLoop()});
+  joy.addEventListener("pointermove",function(e){
+    if(CHAR.joyId===e.pointerId){updateJoy(e);startCharLoop()}});
+  function joyEnd(e){if(CHAR.joyId!==e.pointerId)return;
+    CHAR.joyId=null;CHAR.joyX=0;CHAR.joyY=0;
+    charEls.knob.style.transform="translate(0,0)";
+    joy.classList.remove("active")}
+  joy.addEventListener("pointerup",joyEnd);
+  joy.addEventListener("pointercancel",joyEnd);
+  invest.onclick=function(){var b=CHAR.nearBtn;if(!b)return;
+    CHAR.bypass=b;b.click();setTimeout(refreshProximity,30)};
+  applyCharSetting();updateCharTransform()}
+/* 点按/拖动地面：角色走过去（热点、碎片、摇杆、按钮除外） */
+(function(){var st=$("stage");
+  function groundWalk(e){var r=st.getBoundingClientRect();if(!r.width)return;
+    walkTo((e.clientX-r.left)/r.width*100,(e.clientY-r.top)/r.height*100)}
+  st.addEventListener("pointerdown",function(e){
+    if(!charOn()||!gameVisible())return;
+    if(e.target.closest&&e.target.closest("button,#joyBase"))return;
+    e.preventDefault();CHAR.groundId=e.pointerId;groundWalk(e)});
+  st.addEventListener("pointermove",function(e){
+    if(CHAR.groundId===e.pointerId&&e.buttons>0)groundWalk(e)});
+  function groundEnd(e){if(CHAR.groundId===e.pointerId)CHAR.groundId=null}
+  window.addEventListener("pointerup",groundEnd);
+  window.addEventListener("pointercancel",groundEnd);
+  window.addEventListener("resize",updateCharTransform);
+  window.addEventListener("blur",function(){CHAR.keys={}})})();
+/* 键盘：WASD / 方向键移动，空格调查附近热点 */
+var KEYMAP={a:"left",arrowleft:"left",d:"right",arrowright:"right",
+  w:"up",arrowup:"up",s:"down",arrowdown:"down"};
+document.addEventListener("keydown",function(e){
+  if(!charOn()||!gameVisible()||$("modal").classList.contains("on"))return;
+  var t=e.target;
+  if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"))return;
+  var k=(e.key||"").toLowerCase();
+  if(k===" "||k==="spacebar"){
+    if(t===document.body||t===$("stage")){e.preventDefault();
+      var b=CHAR.nearBtn;
+      if(b){CHAR.bypass=b;b.click();setTimeout(refreshProximity,30)}}
+    return}
+  var dir=KEYMAP[k];if(!dir)return;
+  e.preventDefault();
+  if(!CHAR.keys[dir]){CHAR.keys[dir]=true;cancelAutoWalk()}
+  CHAR.keyHold[dir]=performance.now()+170; /* 点按键盘也走一小步 */
+  startCharLoop()});
+document.addEventListener("keyup",function(e){
+  var dir=KEYMAP[(e.key||"").toLowerCase()];
+  if(dir)delete CHAR.keys[dir]});
 /* ============ 谜题 ============ */
 function puzBox(title){var p=$("puzzle");p.innerHTML="";
   var h=document.createElement("div");h.className="puzTitle";h.textContent=title;p.appendChild(h);
@@ -914,6 +1148,7 @@ function timingPuzzle(title,btnText,need,speed){
     else{erode(4);showFeedback("慢了半拍！（坏道侵蚀 +4）",false)}}}
 /* ============ 结局 ============ */
 function showEnding(key){S.ended=key;S.unlocked=5;save();flushSave();
+  stopCharLoop();CHAR.keys={};cancelAutoWalk();
   var gimg=document.querySelector("#game #stage img.scene");
   if(gimg)gimg.removeAttribute("src");
   var e=ENDINGS[key];intensity=key==="C"?0.6:1.6;setAmbience(5);
@@ -976,7 +1211,7 @@ function renderSettings(){normSet();
   function row(label,key){return '<div class="setrow"><span>'+label+'</span><button data-k="'+key+'">'+
     (S.set[key]?"开":"关")+"</button></div>"}
   openModal("<h3>⚙ 设置</h3>"+row("剧情配音（逐句自动播放）","voice")+row("BGM+环境音（低频氛围·心跳·滴水）","bgm")+
-    row("动画效果","anim")+
+    row("移动小人（摇杆/点地/WASD）","charMove")+row("动画效果","anim")+
     '<div class="setrow"><span>音量</span><input type="range" id="volRange" min="0" max="100" value="'+
     Math.round(S.set.vol*100)+'" style="width:150px"></div>'+
     '<div class="setrow"><span>BGM/环境音 音量</span><input type="range" id="bgmVolRange" min="0" max="100" value="'+
@@ -990,6 +1225,7 @@ function renderSettings(){normSet();
         if(!S.set.voice){pauseLine()}
         else if(currentLineId)playLine(currentLineId,currentLineWho)}
       if(k==="anim")document.body.classList.toggle("noanim",!S.set.anim);
+      if(k==="charMove")applyCharSetting();
       save();renderSettings()}});
   $("volRange").oninput=function(){S.set.vol=this.value/100;
     if(master)master.gain.value=S.set.vol;
@@ -1002,6 +1238,7 @@ function renderSettings(){normSet();
     $("cover").style.display="block";refreshCover()}}
 $("howBtn").onclick=function(){initAudio();sfx("click");
   openModal("<h3>玩法说明</h3><ul>"+
+  "<li><b>控制孙大帅走动</b>：手机拖左下虚拟摇杆、或点按地面走过去；电脑用 WASD / 方向键。走到青色标记附近会高亮，点「调查」或按空格触发；离太远直接点标记，他会自己走过去再调查。</li>"+
   "<li><b>点青色圆圈</b>调查热点，收集线索和物品。</li>"+
   "<li><b>点金色 ◆</b>收集坏道碎片，共10个，集齐解锁真结局。</li>"+
   "<li>谜题包括：维修顺序、密码、拖进度条找异常、手电筒探索、推理配对、听敲门节奏、翻拍立得、冷库三区探索、温度调节、脸罐归位、时机格挡。</li>"+
