@@ -286,22 +286,25 @@ function setAmbience(ch){if(!AC||!ambGain||!S.set.bgm)return;
     og.gain.setValueAtTime(v,t);og.gain.exponentialRampToValueAtTime(0.0001,t+0.16);
     o.connect(og);og.connect(g);o.start(t);o.stop(t+0.18)}
   function crackle(v){var t=AC.currentTime,s=AC.createBufferSource();s.buffer=noiseBuffer();
-    var f=AC.createBiquadFilter();f.type="bandpass";f.frequency.value=2800+Math.random()*2200;f.Q.value=2;
+    /* 电流噼啪走低通闷住, 不再用 2.8-5kHz 带通刺耳朵 */
+    var f=AC.createBiquadFilter();f.type="lowpass";f.frequency.value=1300+Math.random()*500;
     var ng=AC.createGain();ng.gain.setValueAtTime(v,t);
     ng.gain.exponentialRampToValueAtTime(0.0001,t+0.06);
     s.connect(f);f.connect(ng);ng.connect(g);s.start(t,Math.random()*1.5);s.stop(t+0.08)}
-  if(ch===0){ /* 序章: 雨打窗 + 维修店日光灯电流 */
+  /* 电流/高频嗡鸣层统一压到约原来的 1/3 并低通去刺耳成分;
+     雨声、心跳、冷柜低频、敲门钥匙铁链保持大音量不变 */
+  if(ch===0){ /* 序章: 雨打窗 + 维修店日光灯电流(弱) */
     noise("lowpass",1700,0.20);noise("bandpass",900,0.05,0.5);
-    tone("sine",120,0.028);tone("sawtooth",100,0.016);
-    every(2500,6000,function(){crackle(0.06)});}
-  else if(ch===1){ /* 第一章: 夜视录像电流噪点 + 冷柜嗡鸣 */
-    noise("bandpass",3400,0.075,0.6);noise("highpass",5200,0.04);
+    tone("sine",120,0.009);tone("triangle",100,0.005);
+    every(4000,8000,function(){crackle(0.018)});}
+  else if(ch===1){ /* 第一章: 夜视录像电流噪点(弱, 低通闷住) + 冷柜嗡鸣 */
+    noise("lowpass",1500,0.024);noise("lowpass",800,0.012);
     tone("sine",110,0.15);tone("triangle",165,0.07);
-    every(1800,4500,function(){crackle(0.09)});}
-  else if(ch===2){ /* 第二章: 浴室滴水 + 镜面嗡鸣 */
+    every(3000,6000,function(){crackle(0.027)});}
+  else if(ch===2){ /* 第二章: 浴室滴水 + 镜面嗡鸣(弱) */
     noise("lowpass",1200,0.055);tone("sine",98,0.05);
-    var mg=tone("sine",392,0.05);tone("sine",784,0.02);
-    var lfo=AC.createOscillator(),lg=AC.createGain();lfo.frequency.value=0.13;lg.gain.value=0.02;
+    var mg=tone("sine",392,0.016);tone("sine",784,0.006);
+    var lfo=AC.createOscillator(),lg=AC.createGain();lfo.frequency.value=0.13;lg.gain.value=0.006;
     lfo.connect(lg);lg.connect(mg.gain);lfo.start();ambNodes.push(lfo);
     every(1300,3000,function(){drip(0.24)});}
   else if(ch===3){ /* 第三章: 走廊脚步 / 远处敲门 / 钥匙串 */
